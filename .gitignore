@@ -1,6 +1,7 @@
 # Local planning / IDE (do not push)
 .cursor/
 PLAN.md
+docs/
 
 # IDE / OS
 .vs/
