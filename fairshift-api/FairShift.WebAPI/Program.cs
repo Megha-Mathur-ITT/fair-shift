@@ -1,7 +1,12 @@
-﻿var builder = WebApplication.CreateBuilder(args);
+﻿using FairShift.WebAPI.Repository;
+using FairShift.WebAPI.Service;
+
+var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddFairShiftDb(builder.Configuration);
+builder.Services.AddFairShiftServices();
 
 var app = builder.Build();
 

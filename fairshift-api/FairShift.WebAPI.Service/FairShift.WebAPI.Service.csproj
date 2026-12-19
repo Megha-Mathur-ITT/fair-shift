@@ -1,8 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\FairShift.WebApi.Repository\FairShift.WebApi.Repository.csproj" />
+    <ProjectReference Include="..\FairShift.WebAPI.Repository\FairShift.WebAPI.Repository.csproj" />
     <ProjectReference Include="..\FairShift.WebAPI.Common\FairShift.WebAPI.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.1" />
   </ItemGroup>
 
   <PropertyGroup>

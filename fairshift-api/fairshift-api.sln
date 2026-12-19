@@ -9,7 +9,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FairShift.WebAPI.Common", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FairShift.WebAPI.Service", "FairShift.WebAPI.Service\FairShift.WebAPI.Service.csproj", "{ADF29882-4B21-4352-AAC5-02DE4956D6E8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FairShift.WebApi.Repository", "FairShift.WebApi.Repository\FairShift.WebApi.Repository.csproj", "{E38EE87F-93D2-49CB-B181-824334D0475B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FairShift.WebAPI.Repository", "FairShift.WebAPI.Repository\FairShift.WebAPI.Repository.csproj", "{E38EE87F-93D2-49CB-B181-824334D0475B}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FairShift.WebAPI.Test", "FairShift.WebAPI.Test\FairShift.WebAPI.Test.csproj", "{6BA23437-AB3D-49E1-B139-67005C20073D}"
 EndProject
