@@ -1,3 +1,4 @@
+using FairShift.WebAPI.Service.Services.Auth;
 using FairShift.WebAPI.Service.Services.Security;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -9,6 +10,9 @@ public static class DependencyInjection
     {
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
+        services.AddSingleton<IAccessTokenGenerator, JwtAccessTokenGenerator>();
+
+        services.AddScoped<IAuthService, AuthService>();
 
         return services;
     }
