@@ -11,11 +11,12 @@ public class RegisterRequest
 
     [Required]
     [EmailAddress]
+    [RegularExpression(ValidationPatterns.EmailWithDottedDomain, ErrorMessage = ResponseMessages.EmailNeedsDomain)]
     [StringLength(256)]
     public string Email { get; set; } = string.Empty;
 
     [Required]
     [StringLength(100, MinimumLength = 8)]
-    [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d).+$", ErrorMessage = ResponseMessages.PasswordNeedsLetterAndNumber)]
+    [RegularExpression(ValidationPatterns.LetterAndNumber, ErrorMessage = ResponseMessages.PasswordNeedsLetterAndNumber)]
     public string Password { get; set; } = string.Empty;
 }

@@ -5,11 +5,14 @@ namespace FairShift.WebAPI.Test.Auth;
 
 public class RegisterRequestValidationTests
 {
-    [Fact]
-    public void S03_InvalidEmail_ReportsEmailFieldError()
+    [Theory]
+    [InlineData("not-an-email")]
+    [InlineData("megha123@gmail")]
+    [InlineData("megha@gmail.")]
+    public void S03_InvalidEmail_ReportsEmailFieldError(string invalidEmail)
     {
         var request = ValidRequest();
-        request.Email = "not-an-email";
+        request.Email = invalidEmail;
 
         Assert.Contains(nameof(RegisterRequest.Email), InvalidFields(request));
     }

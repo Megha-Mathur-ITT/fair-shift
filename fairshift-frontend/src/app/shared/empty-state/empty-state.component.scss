@@ -1,0 +1,23 @@
+.empty-state {
+  align-items: center;
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.empty-state__icon {
+  width: 48px;
+  height: 48px;
+  font-size: 48px;
+  color: var(--mat-sys-primary);
+}
+
+h2 {
+  margin: 16px 0 8px;
+  font: var(--mat-sys-title-large);
+}
+
+p {
+  margin: 0;
+  max-width: 480px;
+  color: var(--mat-sys-on-surface-variant);
+}
