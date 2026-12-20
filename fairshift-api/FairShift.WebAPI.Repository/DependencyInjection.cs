@@ -1,4 +1,5 @@
 ﻿using FairShift.WebAPI.Repository.Data;
+using FairShift.WebAPI.Repository.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +15,9 @@ public static class DependencyInjection
 
         services.AddDbContext<FairShiftDbContext>(options =>
             options.UseSqlServer(connectionString));
+
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IEventMemberRepository, EventMemberRepository>();
 
         return services;
     }
