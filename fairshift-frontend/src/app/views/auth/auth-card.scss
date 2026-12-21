@@ -47,6 +47,13 @@ button[type='submit'] {
   color: var(--mat-sys-on-error-container);
 }
 
+.message__action {
+  display: block;
+  margin: 8px 0 0 -12px;
+  color: inherit;
+  text-decoration: underline;
+}
+
 .field-error {
   margin: -4px 0 8px 16px;
   font-size: 12px;

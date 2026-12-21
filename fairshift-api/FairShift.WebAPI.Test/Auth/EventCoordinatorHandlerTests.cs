@@ -1,8 +1,9 @@
 using System.Security.Claims;
 using FairShift.WebAPI.Authorization;
+using FairShift.WebAPI.Repository.Entities;
 using FairShift.WebAPI.Repository.Enums;
-using FairShift.WebAPI.Repository.Repository;
 using FairShift.WebAPI.Service.Services.Security;
+using FairShift.WebAPI.Test.Fakes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 
@@ -14,9 +15,17 @@ public class EventCoordinatorHandlerTests
     private const int KaranId = 10;
     private const int RahulId = 11;
 
-    private readonly EventCoordinatorHandler _handler = new(new FixedMembershipRepository(
-        (TechFestId, KaranId, EventRole.Coordinator),
-        (TechFestId, RahulId, EventRole.Volunteer)));
+    private readonly EventCoordinatorHandler _handler;
+
+    public EventCoordinatorHandlerTests()
+    {
+        var memberRepository = new InMemoryEventMemberRepository();
+        memberRepository.SavedMembers.AddRange([
+            new EventMember { EventId = TechFestId, UserId = KaranId, Role = EventRole.Coordinator },
+            new EventMember { EventId = TechFestId, UserId = RahulId, Role = EventRole.Volunteer }
+        ]);
+        _handler = new EventCoordinatorHandler(memberRepository);
+    }
 
     [Fact]
     public async Task S06_VolunteerCallingCoordinatorApi_IsDenied()
@@ -48,7 +57,7 @@ public class EventCoordinatorHandlerTests
         Assert.False(context.HasSucceeded);
     }
 
-    private static AuthorizationHandlerContext AuthorizationContextFor(int userId, int eventId)
+    internal static AuthorizationHandlerContext AuthorizationContextFor(int userId, int eventId)
     {
         var user = new ClaimsPrincipal(new ClaimsIdentity(
             [new Claim(FairShiftClaimTypes.UserId, userId.ToString())], "Test"));
@@ -56,18 +65,5 @@ public class EventCoordinatorHandlerTests
         httpContext.Request.RouteValues["eventId"] = eventId.ToString();
 
         return new AuthorizationHandlerContext([new EventCoordinatorRequirement()], user, httpContext);
-    }
-
-    private class FixedMembershipRepository : IEventMemberRepository
-    {
-        private readonly (int EventId, int UserId, EventRole Role)[] _memberships;
-
-        public FixedMembershipRepository(params (int EventId, int UserId, EventRole Role)[] memberships)
-        {
-            _memberships = memberships;
-        }
-
-        public Task<bool> HasRoleAsync(int eventId, int userId, EventRole role) =>
-            Task.FromResult(_memberships.Contains((eventId, userId, role)));
     }
 }

@@ -2,6 +2,7 @@ using FairShift.WebAPI.Extensions;
 using FairShift.WebAPI.Repository.Models.RequestModels;
 using FairShift.WebAPI.Repository.Models.ResponseModels;
 using FairShift.WebAPI.Service.Services.Auth;
+using FairShift.WebAPI.Service.Services.Reactivation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,17 +13,16 @@ namespace FairShift.WebAPI.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
+    private readonly IReactivationService _reactivationService;
 
-    public AuthController(IAuthService authService)
+    public AuthController(IAuthService authService, IReactivationService reactivationService)
     {
         _authService = authService;
+        _reactivationService = reactivationService;
     }
 
     [HttpPost("register")]
     [AllowAnonymous]
-    [ProducesResponseType<RegisterResponse>(StatusCodes.Status201Created)]
-    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<RegisterResponse>> Register(RegisterRequest request)
     {
         var response = await _authService.RegisterAsync(request);
@@ -31,14 +31,24 @@ public class AuthController : ControllerBase
 
     [HttpPost("login")]
     [AllowAnonymous]
-    [ProducesResponseType<LoginResponse>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    public Task<LoginResponse> Login(LoginRequest request) => _authService.LoginAsync(request);
+    public Task<LoginResponse> Login(LoginRequest request)
+    {
+        return _authService.LoginAsync(request);
+    }
 
     [HttpGet("me")]
     [Authorize]
-    [ProducesResponseType<CurrentUserResponse>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public Task<CurrentUserResponse> GetCurrentUser() => _authService.GetCurrentUserAsync(User.GetUserId());
+    public Task<CurrentUserResponse> GetCurrentUser()
+    {
+        return _authService.GetCurrentUserAsync(User.GetUserId());
+    }
+
+    [HttpPost("reactivation-requests")]
+    [AllowAnonymous]
+    public async Task<ActionResult<ReactivationSubmittedResponse>> SubmitReactivationRequest(
+        SubmitReactivationRequest request)
+    {
+        var response = await _reactivationService.SubmitReactivationRequestAsync(request);
+        return StatusCode(StatusCodes.Status201Created, response);
+    }
 }

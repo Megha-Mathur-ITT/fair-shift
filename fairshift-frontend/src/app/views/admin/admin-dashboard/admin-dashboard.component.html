@@ -1,6 +1,18 @@
 <app-page-header title="Admin dashboard" subtitle="Platform-wide administration" />
-<app-empty-state
-  icon="admin_panel_settings"
-  title="Nothing here yet"
-  message="Users, event memberships, skills and rule settings will appear here."
-/>
+
+<div class="section-grid">
+  @for (section of sections; track section.path) {
+    <a class="section-link" [routerLink]="section.path">
+      <mat-card appearance="outlined" class="section-card">
+        <mat-icon class="section-card__icon">{{ section.icon }}</mat-icon>
+        <h2>
+          {{ section.label }}
+          @if (section.path === reactivationRequestsPath && pendingRequestCount() > 0) {
+            <span class="pending-badge">{{ pendingRequestCount() }} pending</span>
+          }
+        </h2>
+        <p>{{ section.description }}</p>
+      </mat-card>
+    </a>
+  }
+</div>

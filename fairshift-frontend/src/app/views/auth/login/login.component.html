@@ -14,7 +14,14 @@
         <p class="message message--info" role="status">{{ notice }}</p>
       }
       @if (errorMessage()) {
-        <p class="message message--error" role="alert">{{ errorMessage() }}</p>
+        <p class="message message--error" role="alert">
+          {{ errorMessage() }}
+          @if (isAccountInactive()) {
+            <button mat-button type="button" class="message__action" (click)="requestReactivation()">
+              Request reactivation
+            </button>
+          }
+        </p>
       }
 
       <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>

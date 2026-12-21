@@ -1,0 +1,48 @@
+<app-page-header title="Reactivation requests" subtitle="Inactive users asking to use FairShift again" />
+
+<mat-card appearance="outlined" class="admin-table-card">
+  @if (isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (!isLoading() && requests().length === 0) {
+    <app-empty-state
+      icon="how_to_reg"
+      title="No pending requests"
+      message="New reactivation requests will appear here."
+    />
+  } @else {
+    <table mat-table [dataSource]="requests()" class="admin-table">
+      <ng-container matColumnDef="user">
+        <th mat-header-cell *matHeaderCellDef>User</th>
+        <td mat-cell *matCellDef="let request">
+          <div>{{ request.userName }}</div>
+          <div class="muted">{{ request.userEmail }}</div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="message">
+        <th mat-header-cell *matHeaderCellDef>Message</th>
+        <td mat-cell *matCellDef="let request">
+          {{ request.message ?? '—' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="requestedAt">
+        <th mat-header-cell *matHeaderCellDef>Requested</th>
+        <td mat-cell *matCellDef="let request">{{ request.createdAt | date: 'd MMM y, h:mm a' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let request" class="actions-cell">
+          <button mat-button type="button" (click)="reject(request)">Reject</button>
+          <button mat-flat-button type="button" (click)="approve(request)">Approve</button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+  }
+</mat-card>

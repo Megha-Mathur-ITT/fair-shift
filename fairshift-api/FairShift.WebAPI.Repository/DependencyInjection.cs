@@ -18,6 +18,10 @@ public static class DependencyInjection
 
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IEventMemberRepository, EventMemberRepository>();
+        services.AddScoped<IEventRepository, EventRepository>();
+        services.AddScoped<ISkillRepository, SkillRepository>();
+        services.AddScoped<IRuleSettingRepository, RuleSettingRepository>();
+        services.AddScoped<IReactivationRequestRepository, ReactivationRequestRepository>();
 
         return services;
     }

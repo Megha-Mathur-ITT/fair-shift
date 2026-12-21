@@ -1,4 +1,5 @@
 using FairShift.WebAPI.Repository.Data;
+using FairShift.WebAPI.Repository.Entities;
 using FairShift.WebAPI.Repository.Enums;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,7 +14,30 @@ internal class EventMemberRepository : IEventMemberRepository
         _dbContext = dbContext;
     }
 
-    public Task<bool> HasRoleAsync(int eventId, int userId, EventRole role) =>
-        _dbContext.EventMembers.AnyAsync(member =>
+    public Task<bool> HasRoleAsync(int eventId, int userId, EventRole role)
+    {
+        return _dbContext.EventMembers.AnyAsync(member =>
             member.EventId == eventId && member.UserId == userId && member.Role == role);
+    }
+
+    public Task<EventMember?> FindByEventAndUserAsync(int eventId, int userId)
+    {
+        return _dbContext.EventMembers.FirstOrDefaultAsync(member =>
+            member.EventId == eventId && member.UserId == userId);
+    }
+
+    public void Add(EventMember member)
+    {
+        _dbContext.EventMembers.Add(member);
+    }
+
+    public void Remove(EventMember member)
+    {
+        _dbContext.EventMembers.Remove(member);
+    }
+
+    public Task SaveChangesAsync()
+    {
+        return _dbContext.SaveChangesAsync();
+    }
 }

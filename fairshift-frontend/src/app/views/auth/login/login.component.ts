@@ -12,11 +12,13 @@ import { finalize } from 'rxjs';
 
 import { AuthSessionStore } from '../../../core/auth/auth-session.store';
 import {
+  API_ERROR_CODES,
   LOGIN_NOTICE_BY_REASON,
   LOGIN_REASON_QUERY_PARAM,
   ROUTE_PATHS
 } from '../../../core/constants/app.constants';
-import { apiErrorMessage } from '../../../core/http/api-error-message';
+import { apiErrorCode, apiErrorMessage } from '../../../core/http/api-error-message';
+import { ReactivationRequestNavigationState } from '../../../core/models/reactivation.models';
 import { EMAIL_WITH_DOTTED_DOMAIN } from '../../../core/validation/form-patterns';
 import { AuthService } from '../../../services/auth.service';
 
@@ -44,6 +46,7 @@ export class LoginComponent {
   readonly notice = noticeFor(inject(ActivatedRoute).snapshot.queryParamMap.get(LOGIN_REASON_QUERY_PARAM));
   readonly isSubmitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly isAccountInactive = signal(false);
   readonly isPasswordVisible = signal(false);
 
   readonly loginForm = inject(FormBuilder).nonNullable.group({
@@ -69,13 +72,22 @@ export class LoginComponent {
 
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
+    this.isAccountInactive.set(false);
     this.authService
       .login(this.loginForm.getRawValue())
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: () => this.router.navigateByUrl(this.sessionStore.homePath()),
-        error: error => this.errorMessage.set(apiErrorMessage(error))
+        error: error => {
+          this.errorMessage.set(apiErrorMessage(error));
+          this.isAccountInactive.set(apiErrorCode(error) === API_ERROR_CODES.accountInactive);
+        }
       });
+  }
+
+  requestReactivation(): void {
+    const state: ReactivationRequestNavigationState = { email: this.loginForm.controls.email.value };
+    this.router.navigateByUrl(ROUTE_PATHS.reactivationRequest, { state });
   }
 }
 
