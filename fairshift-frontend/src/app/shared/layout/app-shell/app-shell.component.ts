@@ -7,7 +7,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthSessionStore } from '../../../core/auth/auth-session.store';
-import { NAV_LINKS_BY_ROLE, ROUTE_PATHS } from '../../../core/constants/app.constants';
+import { GET_INVOLVED_LINKS, NAV_LINKS_BY_ROLE, ROUTE_PATHS } from '../../../core/constants/app.constants';
 import { AuthService } from '../../../services/auth.service';
 
 @Component({
@@ -31,7 +31,11 @@ export class AppShellComponent {
   private readonly router = inject(Router);
 
   readonly userName = computed(() => this.sessionStore.session()?.name ?? '');
-  readonly navLinks = computed(() => this.sessionStore.roles().flatMap(role => NAV_LINKS_BY_ROLE[role]));
+  readonly navLinks = computed(() => {
+    const roles = this.sessionStore.roles();
+    const roleLinks = roles.flatMap(role => NAV_LINKS_BY_ROLE[role]);
+    return roles.includes('admin') ? roleLinks : [...roleLinks, ...GET_INVOLVED_LINKS];
+  });
 
   logout(): void {
     this.authService.logout();

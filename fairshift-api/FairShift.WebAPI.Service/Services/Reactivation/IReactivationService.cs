@@ -7,7 +7,7 @@ namespace FairShift.WebAPI.Service.Services.Reactivation;
 public interface IReactivationService
 {
     Task<ReactivationSubmittedResponse> SubmitReactivationRequestAsync(SubmitReactivationRequest request);
-    Task<IReadOnlyList<ReactivationRequestResponse>> GetReactivationRequestsAsync(ReactivationRequestStatus status);
+    Task<IReadOnlyList<ReactivationRequestResponse>> GetReactivationRequestsAsync(ReviewStatus status);
     Task<ReactivationRequestResponse> ApproveReactivationRequestAsync(
         int requestId,
         int adminUserId,

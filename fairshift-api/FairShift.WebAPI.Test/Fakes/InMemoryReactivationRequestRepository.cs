@@ -21,9 +21,9 @@ internal class InMemoryReactivationRequestRepository : IReactivationRequestRepos
 
     public Task<bool> HasPendingRequestForUserAsync(int userId) =>
         Task.FromResult(SavedRequests.Any(request =>
-            request.UserId == userId && request.Status == ReactivationRequestStatus.Pending));
+            request.UserId == userId && request.Status == ReviewStatus.Pending));
 
-    public Task<List<ReactivationRequest>> GetByStatusWithUsersAsync(ReactivationRequestStatus status) =>
+    public Task<List<ReactivationRequest>> GetByStatusWithUsersAsync(ReviewStatus status) =>
         Task.FromResult(SavedRequests.Where(request => request.Status == status).ToList());
 
     public void Add(ReactivationRequest request) => _pendingRequests.Add(request);

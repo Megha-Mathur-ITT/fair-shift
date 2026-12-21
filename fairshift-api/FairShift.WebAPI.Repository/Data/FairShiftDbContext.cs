@@ -1,4 +1,4 @@
-﻿using FairShift.WebAPI.Repository.Entities;
+using FairShift.WebAPI.Repository.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace FairShift.WebAPI.Repository.Data;
@@ -13,6 +13,8 @@ public class FairShiftDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<ReactivationRequest> ReactivationRequests => Set<ReactivationRequest>();
     public DbSet<EventMember> EventMembers => Set<EventMember>();
+    public DbSet<EventProposal> EventProposals => Set<EventProposal>();
+    public DbSet<EventJoinRequest> EventJoinRequests => Set<EventJoinRequest>();
     public DbSet<Skill> Skills => Set<Skill>();
     public DbSet<UserSkill> UserSkills => Set<UserSkill>();
     public DbSet<AvailabilityWindow> AvailabilityWindows => Set<AvailabilityWindow>();

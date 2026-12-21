@@ -9,6 +9,7 @@ import { environment } from '../../environments/environment';
 export class SkillService {
   private readonly http = inject(HttpClient);
   private readonly skillsUrl = `${environment.apiBaseUrl}/skills`;
+  private readonly mySkillsUrl = `${environment.apiBaseUrl}/users/me/skills`;
 
   listActiveSkills(): Observable<Skill[]> {
     return this.http.get<Skill[]>(this.skillsUrl);
@@ -24,5 +25,13 @@ export class SkillService {
 
   updateSkill(skillId: number, request: UpdateSkillRequest): Observable<Skill> {
     return this.http.put<Skill>(`${this.skillsUrl}/${skillId}`, request);
+  }
+
+  listMySkills(): Observable<Skill[]> {
+    return this.http.get<Skill[]>(this.mySkillsUrl);
+  }
+
+  replaceMySkills(skillIds: number[]): Observable<Skill[]> {
+    return this.http.put<Skill[]>(this.mySkillsUrl, { skillIds });
   }
 }

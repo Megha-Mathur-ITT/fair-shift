@@ -223,6 +223,63 @@ namespace FairShift.WebAPI.Repository.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FairShift.WebAPI.Repository.Entities.EventJoinRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EventId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReviewedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReviewedByUserId");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("IX_EventJoinRequest_UserId");
+
+                    b.HasIndex("EventId", "Status")
+                        .HasDatabaseName("IX_EventJoinRequest_EventId_Status");
+
+                    b.HasIndex("EventId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_EventJoinRequest_EventId_UserId_Pending")
+                        .HasFilter("[Status] IN (N'Pending')");
+
+                    b.ToTable("EventJoinRequest", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_EventJoinRequest_Status", "[Status] IN (N'Pending', N'Approved', N'Rejected')");
+                        });
+                });
+
             modelBuilder.Entity("FairShift.WebAPI.Repository.Entities.EventMember", b =>
                 {
                     b.Property<int>("EventId")
@@ -250,6 +307,87 @@ namespace FairShift.WebAPI.Repository.Data.Migrations
                     b.ToTable("EventMember", null, t =>
                         {
                             t.HasCheckConstraint("CK_EventMember_Role", "[Role] IN (N'Coordinator', N'Volunteer')");
+                        });
+                });
+
+            modelBuilder.Entity("FairShift.WebAPI.Repository.Entities.EventProposal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CreatedEventId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("MatchingStrategy")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReviewedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Venue")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedEventId");
+
+                    b.HasIndex("ReviewedByUserId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_EventProposal_UserId_Pending")
+                        .HasFilter("[Status] IN (N'Pending')");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("IX_EventProposal_Status_CreatedAt");
+
+                    b.ToTable("EventProposal", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_EventProposal_DateOrder", "[EndDate] >= [StartDate]");
+
+                            t.HasCheckConstraint("CK_EventProposal_MatchingStrategy", "[MatchingStrategy] IN (N'LeastLoaded', N'SkillPriority', N'FairnessBalanced')");
+
+                            t.HasCheckConstraint("CK_EventProposal_Status", "[Status] IN (N'Pending', N'Approved', N'Rejected')");
                         });
                 });
 
@@ -612,6 +750,32 @@ namespace FairShift.WebAPI.Repository.Data.Migrations
                     b.Navigation("CreatedByUser");
                 });
 
+            modelBuilder.Entity("FairShift.WebAPI.Repository.Entities.EventJoinRequest", b =>
+                {
+                    b.HasOne("FairShift.WebAPI.Repository.Entities.Event", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FairShift.WebAPI.Repository.Entities.User", "ReviewedByUser")
+                        .WithMany()
+                        .HasForeignKey("ReviewedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FairShift.WebAPI.Repository.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Event");
+
+                    b.Navigation("ReviewedByUser");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("FairShift.WebAPI.Repository.Entities.EventMember", b =>
                 {
                     b.HasOne("FairShift.WebAPI.Repository.Entities.Event", "Event")
@@ -627,6 +791,31 @@ namespace FairShift.WebAPI.Repository.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Event");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FairShift.WebAPI.Repository.Entities.EventProposal", b =>
+                {
+                    b.HasOne("FairShift.WebAPI.Repository.Entities.Event", "CreatedEvent")
+                        .WithMany()
+                        .HasForeignKey("CreatedEventId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FairShift.WebAPI.Repository.Entities.User", "ReviewedByUser")
+                        .WithMany()
+                        .HasForeignKey("ReviewedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FairShift.WebAPI.Repository.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedEvent");
+
+                    b.Navigation("ReviewedByUser");
 
                     b.Navigation("User");
                 });

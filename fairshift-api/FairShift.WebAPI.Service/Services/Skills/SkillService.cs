@@ -20,12 +20,12 @@ internal class SkillService : ISkillService
 
     public async Task<IReadOnlyList<SkillResponse>> GetActiveSkillsAsync()
     {
-        return ToResponses(await _skillRepository.GetActiveAsync());
+        return (await _skillRepository.GetActiveAsync()).ToResponses();
     }
 
     public async Task<IReadOnlyList<SkillResponse>> GetAllSkillsAsync()
     {
-        return ToResponses(await _skillRepository.GetAllAsync());
+        return (await _skillRepository.GetAllAsync()).ToResponses();
     }
 
     public async Task<SkillResponse> CreateSkillAsync(CreateSkillRequest request)
@@ -50,7 +50,7 @@ internal class SkillService : ISkillService
         };
         _skillRepository.Add(skill);
         await _skillRepository.SaveChangesAsync();
-        return ToResponse(skill);
+        return skill.ToResponse();
     }
 
     public async Task<SkillResponse> UpdateSkillAsync(int skillId, UpdateSkillRequest request)
@@ -67,21 +67,11 @@ internal class SkillService : ISkillService
         skill.Name = name;
         skill.IsActive = request.IsActive!.Value;
         await _skillRepository.SaveChangesAsync();
-        return ToResponse(skill);
+        return skill.ToResponse();
     }
 
     private static ConflictException CreateDuplicateSkillException(string messageFormat, string value)
     {
         return new ConflictException(string.Format(messageFormat, value), ErrorCodes.SkillAlreadyExists);
-    }
-
-    private static List<SkillResponse> ToResponses(IEnumerable<Skill> skills)
-    {
-        return skills.Select(ToResponse).ToList();
-    }
-
-    private static SkillResponse ToResponse(Skill skill)
-    {
-        return new SkillResponse(skill.Id, skill.Name, skill.Code, skill.IsActive);
     }
 }

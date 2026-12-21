@@ -32,10 +32,27 @@ internal class EventRepository : IEventRepository
             .ToListAsync();
     }
 
+    public Task<List<Event>> GetNotClosedWithoutMemberAsync(int userId)
+    {
+        return EventsOrderedByStartDate()
+            .Where(@event => @event.Status != EventStatus.Closed
+                && !@event.Members.Any(member => member.UserId == userId))
+            .ToListAsync();
+    }
+
+    public void Add(Event @event)
+    {
+        _dbContext.Events.Add(@event);
+    }
+
+    public Task SaveChangesAsync()
+    {
+        return _dbContext.SaveChangesAsync();
+    }
+
     private IQueryable<Event> EventsOrderedByStartDate()
     {
         return _dbContext.Events
-            .AsNoTracking()
             .OrderBy(@event => @event.StartDate)
             .ThenBy(@event => @event.Title);
     }

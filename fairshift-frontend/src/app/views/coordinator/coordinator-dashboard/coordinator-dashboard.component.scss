@@ -1,0 +1,42 @@
+.section-title {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+}
+
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.event-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.event-tile {
+  height: 100%;
+  padding: 16px 20px;
+  box-sizing: border-box;
+  transition: border-color 120ms ease;
+
+  &:hover {
+    border-color: var(--mat-sys-primary);
+  }
+
+  p {
+    margin: 4px 0 0;
+  }
+}
+
+.event-tile__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  h3 {
+    margin: 0;
+    font: var(--mat-sys-title-medium);
+  }
+}

@@ -5,24 +5,25 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace FairShift.WebAPI.Authorization;
 
-public class EventCoordinatorHandler : AuthorizationHandler<EventCoordinatorRequirement>
+public class EventCoordinatorHandler : AuthorizationHandler<EventCoordinatorHandler.Requirement>
 {
-    private const string EventIdRouteKey = "eventId";
+    public sealed class Requirement : IAuthorizationRequirement;
 
     private readonly IEventMemberRepository _eventMemberRepository;
+    private readonly EventRouteResolver _eventRouteResolver;
 
-    public EventCoordinatorHandler(IEventMemberRepository eventMemberRepository)
+    public EventCoordinatorHandler(IEventMemberRepository eventMemberRepository, EventRouteResolver eventRouteResolver)
     {
         _eventMemberRepository = eventMemberRepository;
+        _eventRouteResolver = eventRouteResolver;
     }
 
     protected override async Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
-        EventCoordinatorRequirement requirement)
+        Requirement requirement)
     {
-        if (context.Resource is not HttpContext httpContext
-            || !int.TryParse(httpContext.GetRouteValue(EventIdRouteKey)?.ToString(), out var eventId)
-            || !context.User.TryGetUserId(out var userId))
+        if (!context.User.TryGetUserId(out var userId)
+            || await _eventRouteResolver.FindEventIdAsync(context.Resource) is not { } eventId)
         {
             return;
         }

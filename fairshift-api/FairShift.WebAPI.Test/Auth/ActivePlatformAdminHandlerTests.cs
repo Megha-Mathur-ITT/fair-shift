@@ -57,7 +57,7 @@ public class ActivePlatformAdminHandlerTests
             ],
             "Test"));
         var context = new AuthorizationHandlerContext(
-            [new ActivePlatformAdminRequirement()], tokenStillClaimingAdmin, resource: null);
+            [new ActivePlatformAdminHandler.Requirement()], tokenStillClaimingAdmin, resource: null);
 
         await _handler.HandleAsync(context);
         return context.HasSucceeded;

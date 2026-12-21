@@ -23,7 +23,7 @@ public class ReactivationRequestsController : ControllerBase
 
     [HttpGet]
     public Task<IReadOnlyList<ReactivationRequestResponse>> GetReactivationRequests(
-        [FromQuery] ReactivationRequestStatus status = ReactivationRequestStatus.Pending)
+        [FromQuery] ReviewStatus status = ReviewStatus.Pending)
     {
         return _reactivationService.GetReactivationRequestsAsync(status);
     }

@@ -2,9 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { EventMembership, EventRole } from '../core/models/auth.models';
-import { EventSummary } from '../core/models/event.models';
-import { GrantEventMembershipRequest } from '../core/models/user.models';
+import {
+  CreateEventRequest,
+  EventDetails,
+  MatchingStrategy,
+  UpdateEventRequest
+} from '../core/models/event.models';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -12,20 +15,35 @@ export class EventService {
   private readonly http = inject(HttpClient);
   private readonly eventsUrl = `${environment.apiBaseUrl}/events`;
 
-  listEvents(): Observable<EventSummary[]> {
-    return this.http.get<EventSummary[]>(this.eventsUrl);
+  listEvents(): Observable<EventDetails[]> {
+    return this.http.get<EventDetails[]>(this.eventsUrl);
   }
 
-  grantMembership(eventId: number, userId: number, role: EventRole): Observable<EventMembership> {
-    const request: GrantEventMembershipRequest = { role };
-    return this.http.put<EventMembership>(this.memberUrl(eventId, userId), request);
+  listJoinableEvents(): Observable<EventDetails[]> {
+    return this.http.get<EventDetails[]>(`${this.eventsUrl}/joinable`);
   }
 
-  revokeMembership(eventId: number, userId: number): Observable<void> {
-    return this.http.delete<void>(this.memberUrl(eventId, userId));
+  getEvent(eventId: number): Observable<EventDetails> {
+    return this.http.get<EventDetails>(this.eventUrl(eventId));
   }
 
-  private memberUrl(eventId: number, userId: number): string {
-    return `${this.eventsUrl}/${eventId}/members/${userId}`;
+  createEvent(request: CreateEventRequest): Observable<EventDetails> {
+    return this.http.post<EventDetails>(this.eventsUrl, request);
+  }
+
+  updateEvent(eventId: number, request: UpdateEventRequest): Observable<EventDetails> {
+    return this.http.put<EventDetails>(this.eventUrl(eventId), request);
+  }
+
+  changeMatchingStrategy(eventId: number, matchingStrategy: MatchingStrategy): Observable<EventDetails> {
+    return this.http.put<EventDetails>(`${this.eventUrl(eventId)}/strategy`, { matchingStrategy });
+  }
+
+  closeEvent(eventId: number): Observable<EventDetails> {
+    return this.http.post<EventDetails>(`${this.eventUrl(eventId)}/close`, null);
+  }
+
+  private eventUrl(eventId: number): string {
+    return `${this.eventsUrl}/${eventId}`;
   }
 }

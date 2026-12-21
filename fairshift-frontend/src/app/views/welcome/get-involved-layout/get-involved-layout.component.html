@@ -1,0 +1,10 @@
+@if (dashboardPath(); as path) {
+  <mat-card appearance="outlined" class="role-banner">
+    <mat-card-content>
+      <span>You now have an event role.</span>
+      <a mat-flat-button [routerLink]="path">Go to dashboard</a>
+    </mat-card-content>
+  </mat-card>
+}
+
+<router-outlet />

@@ -1,4 +1,4 @@
-import { AccountStatus, EventMembership, EventRole } from './auth.models';
+import { AccountStatus, EventMembership } from './auth.models';
 
 export interface UserSummary {
   userId: number;
@@ -9,8 +9,4 @@ export interface UserSummary {
   lastLoginAt: string | null;
   createdAt: string;
   eventMemberships: EventMembership[];
-}
-
-export interface GrantEventMembershipRequest {
-  role: EventRole;
 }

@@ -1,6 +1,33 @@
-<app-page-header [title]="'Welcome, ' + userName()" />
-<app-empty-state
-  icon="hourglass_empty"
-  title="No event roles yet"
-  message="You are not part of any event yet. An Admin will add you to an event as a Coordinator or Volunteer."
+<app-page-header
+  [title]="'Welcome, ' + userName()"
+  subtitle="Run your own event or volunteer on one. Reviewers see your skills."
 />
+
+<div class="choice-grid">
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-icon mat-card-avatar>post_add</mat-icon>
+      <mat-card-title>Create my own event</mat-card-title>
+      <mat-card-subtitle>An Admin approves it, then you become its coordinator.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-actions align="end">
+      <a mat-flat-button [routerLink]="paths.welcomeProposeEvent">Propose an event</a>
+    </mat-card-actions>
+  </mat-card>
+
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-icon mat-card-avatar>volunteer_activism</mat-icon>
+      <mat-card-title>Volunteer on an event</mat-card-title>
+      <mat-card-subtitle>The event's coordinator reviews your request.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-actions align="end">
+      <a mat-flat-button [routerLink]="paths.welcomeJoinEvent">Browse events</a>
+    </mat-card-actions>
+  </mat-card>
+</div>
+
+<p class="muted">
+  Tip: add <a [routerLink]="paths.welcomeMySkills">your skills</a> first, and follow decisions under
+  <a [routerLink]="paths.welcomeMyRequests">My requests</a>.
+</p>

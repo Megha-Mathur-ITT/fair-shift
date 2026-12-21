@@ -1,0 +1,17 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.choice-grid mat-icon[mat-card-avatar] {
+  display: grid;
+  place-items: center;
+  color: var(--mat-sys-primary);
+}

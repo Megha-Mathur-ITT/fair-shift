@@ -5,26 +5,18 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDialog } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSlideToggle, MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTableModule } from '@angular/material/table';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { filter, finalize, Observable, of, switchMap } from 'rxjs';
 
 import { ToastService } from '../../../core/feedback/toast.service';
-import { AccountStatus, EventMembership } from '../../../core/models/auth.models';
-import { EventSummary } from '../../../core/models/event.models';
+import { AccountStatus } from '../../../core/models/auth.models';
 import { UserSummary } from '../../../core/models/user.models';
-import { EventService } from '../../../services/event.service';
 import { UserService } from '../../../services/user.service';
 import { openConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
-import {
-  EventMembershipDialogComponent,
-  EventMembershipDialogData
-} from './event-membership-dialog/event-membership-dialog.component';
 
 type StatusFilter = 'All' | AccountStatus;
 
@@ -36,11 +28,9 @@ type StatusFilter = 'All' | AccountStatus;
     MatButtonToggleModule,
     MatCardModule,
     MatChipsModule,
-    MatIconModule,
     MatProgressBarModule,
     MatSlideToggleModule,
     MatTableModule,
-    MatTooltipModule,
     EmptyStateComponent,
     PageHeaderComponent
   ],
@@ -49,7 +39,6 @@ type StatusFilter = 'All' | AccountStatus;
 })
 export class UsersComponent {
   private readonly userService = inject(UserService);
-  private readonly eventService = inject(EventService);
   private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);
 
@@ -58,14 +47,9 @@ export class UsersComponent {
   readonly statusFilter = signal<StatusFilter>('All');
   readonly users = signal<UserSummary[]>([]);
   readonly isLoading = signal(false);
-  private readonly events = signal<EventSummary[]>([]);
 
   constructor() {
     this.loadUsers();
-    this.eventService.listEvents().subscribe({
-      next: events => this.events.set(events),
-      error: error => this.toast.error(error)
-    });
   }
 
   changeStatusFilter(statusFilter: StatusFilter): void {
@@ -104,39 +88,6 @@ export class UsersComponent {
           change.source.checked = user.isPlatformAdmin;
           this.toast.error(error);
         }
-      });
-  }
-
-  addToEvent(user: UserSummary): void {
-    this.dialog
-      .open<EventMembershipDialogComponent, EventMembershipDialogData, EventMembership>(
-        EventMembershipDialogComponent,
-        { data: { user, events: this.events() } }
-      )
-      .afterClosed()
-      .pipe(filter((membership): membership is EventMembership => !!membership))
-      .subscribe(membership => {
-        this.replaceUser(withMembership(user, membership));
-        this.toast.success(`${user.name} is now ${membership.role} on ${membership.eventTitle}.`);
-      });
-  }
-
-  removeFromEvent(user: UserSummary, membership: EventMembership): void {
-    openConfirmDialog(this.dialog, {
-      title: 'Remove event role?',
-      message: `${user.name} will no longer be ${membership.role} on ${membership.eventTitle}.`,
-      confirmLabel: 'Remove'
-    })
-      .pipe(
-        filter(Boolean),
-        switchMap(() => this.eventService.revokeMembership(membership.eventId, user.userId))
-      )
-      .subscribe({
-        next: () => {
-          this.replaceUser(withoutMembership(user, membership.eventId));
-          this.toast.success(`${user.name} was removed from ${membership.eventTitle}.`);
-        },
-        error: error => this.toast.error(error)
       });
   }
 
@@ -188,16 +139,4 @@ export class UsersComponent {
 
 function adminChangeMessage(user: UserSummary): string {
   return user.isPlatformAdmin ? `${user.name} is now an Admin.` : `${user.name} is no longer an Admin.`;
-}
-
-function withMembership(user: UserSummary, membership: EventMembership): UserSummary {
-  return {
-    ...user,
-    eventMemberships: [...withoutMembership(user, membership.eventId).eventMemberships, membership]
-      .sort((left, right) => left.eventTitle.localeCompare(right.eventTitle))
-  };
-}
-
-function withoutMembership(user: UserSummary, eventId: number): UserSummary {
-  return { ...user, eventMemberships: user.eventMemberships.filter(membership => membership.eventId !== eventId) };
 }

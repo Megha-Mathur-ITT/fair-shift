@@ -1,4 +1,4 @@
-﻿using FairShift.WebAPI.Repository.Data;
+using FairShift.WebAPI.Repository.Data;
 using FairShift.WebAPI.Repository.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -19,9 +19,14 @@ public static class DependencyInjection
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IEventMemberRepository, EventMemberRepository>();
         services.AddScoped<IEventRepository, EventRepository>();
+        services.AddScoped<IShiftRepository, ShiftRepository>();
+        services.AddScoped<IAssignmentRepository, AssignmentRepository>();
         services.AddScoped<ISkillRepository, SkillRepository>();
         services.AddScoped<IRuleSettingRepository, RuleSettingRepository>();
         services.AddScoped<IReactivationRequestRepository, ReactivationRequestRepository>();
+        services.AddScoped<IEventProposalRepository, EventProposalRepository>();
+        services.AddScoped<IEventJoinRequestRepository, EventJoinRequestRepository>();
+        services.AddScoped<IUserSkillRepository, UserSkillRepository>();
 
         return services;
     }

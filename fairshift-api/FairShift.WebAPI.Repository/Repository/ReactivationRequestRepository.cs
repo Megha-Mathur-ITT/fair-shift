@@ -24,10 +24,10 @@ internal class ReactivationRequestRepository : IReactivationRequestRepository
     public Task<bool> HasPendingRequestForUserAsync(int userId)
     {
         return _dbContext.ReactivationRequests.AnyAsync(request =>
-            request.UserId == userId && request.Status == ReactivationRequestStatus.Pending);
+            request.UserId == userId && request.Status == ReviewStatus.Pending);
     }
 
-    public Task<List<ReactivationRequest>> GetByStatusWithUsersAsync(ReactivationRequestStatus status)
+    public Task<List<ReactivationRequest>> GetByStatusWithUsersAsync(ReviewStatus status)
     {
         return _dbContext.ReactivationRequests
             .Include(request => request.User)

@@ -47,8 +47,8 @@ internal class ReactivationService : IReactivationService
         _reactivationRequestRepository.Add(new ReactivationRequest
         {
             UserId = user.Id,
-            Message = string.IsNullOrWhiteSpace(request.Message) ? null : request.Message.Trim(),
-            Status = ReactivationRequestStatus.Pending,
+            Message = request.Message.TrimToNull(),
+            Status = ReviewStatus.Pending,
             CreatedAt = UtcNow()
         });
         await _reactivationRequestRepository.SaveChangesAsync();
@@ -57,7 +57,7 @@ internal class ReactivationService : IReactivationService
     }
 
     public async Task<IReadOnlyList<ReactivationRequestResponse>> GetReactivationRequestsAsync(
-        ReactivationRequestStatus status)
+        ReviewStatus status)
     {
         var reactivationRequests = await _reactivationRequestRepository.GetByStatusWithUsersAsync(status);
         return reactivationRequests.Select(ToResponse).ToList();
@@ -69,7 +69,7 @@ internal class ReactivationService : IReactivationService
         ReviewReactivationRequest review)
     {
         var reactivationRequest = await GetPendingReactivationRequestAsync(requestId);
-        reactivationRequest.Status = ReactivationRequestStatus.Approved;
+        reactivationRequest.Status = ReviewStatus.Approved;
         reactivationRequest.User.AccountStatus = AccountStatus.Active;
         reactivationRequest.User.UpdatedAt = UtcNow();
         return await SaveReviewAsync(reactivationRequest, adminUserId, review);
@@ -81,7 +81,7 @@ internal class ReactivationService : IReactivationService
         ReviewReactivationRequest review)
     {
         var reactivationRequest = await GetPendingReactivationRequestAsync(requestId);
-        reactivationRequest.Status = ReactivationRequestStatus.Rejected;
+        reactivationRequest.Status = ReviewStatus.Rejected;
         return await SaveReviewAsync(reactivationRequest, adminUserId, review);
     }
 
@@ -101,7 +101,7 @@ internal class ReactivationService : IReactivationService
         var reactivationRequest = await _reactivationRequestRepository.FindWithUserByIdAsync(requestId)
             ?? throw new NotFoundException(string.Format(ResponseMessages.ReactivationRequestNotFound, requestId));
 
-        if (reactivationRequest.Status != ReactivationRequestStatus.Pending)
+        if (reactivationRequest.Status != ReviewStatus.Pending)
         {
             var outcome = reactivationRequest.Status.ToString().ToLowerInvariant();
             throw new ConflictException(
@@ -119,7 +119,7 @@ internal class ReactivationService : IReactivationService
     {
         reactivationRequest.ReviewedByUserId = adminUserId;
         reactivationRequest.ReviewedAt = UtcNow();
-        reactivationRequest.AdminNote = string.IsNullOrWhiteSpace(review.AdminNote) ? null : review.AdminNote.Trim();
+        reactivationRequest.AdminNote = review.AdminNote.TrimToNull();
         await _reactivationRequestRepository.SaveChangesAsync();
         return ToResponse(reactivationRequest);
     }

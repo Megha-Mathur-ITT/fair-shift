@@ -8,7 +8,7 @@ public record ReactivationRequestResponse(
     string UserName,
     string UserEmail,
     string? Message,
-    ReactivationRequestStatus Status,
+    ReviewStatus Status,
     DateTime CreatedAt,
     DateTime? ReviewedAt,
     string? AdminNote

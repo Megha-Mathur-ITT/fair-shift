@@ -16,7 +16,23 @@ public static class ResponseMessages
 
     public const string EventNotFound = "Event {0} was not found.";
     public const string EventClosed = "Event {0} is closed and can no longer be changed.";
-    public const string MembershipNotFound = "User {0} is not a member of event {1}.";
+    public const string EventCompleted = "Event {0} has finished. Only closing it is still allowed.";
+    public const string EventEndsBeforeStart = "The event end date cannot be before the start date.";
+    public const string EventStartsInPast = "The event cannot start in the past.";
+    public const string EventDatesExcludeShifts =
+        "{0} shift(s) would fall outside the new dates. Move or cancel them first.";
+    public const string ShiftNotFound = "Shift {0} was not found.";
+    public const string ShiftEndsBeforeStart = "The shift must end after it starts.";
+    public const string ShiftOutsideEventDates = "The shift must fall within the event dates ({0:d MMM yyyy} to {1:d MMM yyyy}).";
+    public const string ShiftHeadcountTooLow = "Headcount must be at least 1.";
+    public const string ShiftCancelled = "Shift {0} is cancelled and can no longer be changed.";
+    public const string ShiftAlreadyStarted = "Shift {0} has already started and can no longer be cancelled.";
+    public const string SkillRetired = "Skill {0} is retired and cannot be used on new shifts.";
+    public const string SkillNotSelectable = "Skill {0} is retired and can no longer be added to a profile.";
+
+    public const string ConflictOverCapacity = "{0} volunteers are assigned but the headcount is now {1}.";
+    public const string ConflictMissingSkill = "{0} does not have the required skill {1}.";
+    public const string ConflictOverlap = "{0} is also assigned to {1} ({2:dd MMM HH:mm}-{3:HH:mm}).";
 
     public const string SkillNotFound = "Skill {0} was not found.";
     public const string SkillCodeAlreadyExists = "A skill with code '{0}' already exists.";
@@ -30,4 +46,14 @@ public static class ResponseMessages
         "A reactivation request for this account is already waiting for Admin review.";
     public const string ReactivationRequestNotFound = "Reactivation request {0} was not found.";
     public const string ReactivationAlreadyReviewed = "Reactivation request {0} has already been {1}.";
+
+    public const string EventProposalNotFound = "Event proposal {0} was not found.";
+    public const string EventProposalAlreadyPending =
+        "You already have an event proposal waiting for Admin review.";
+    public const string JoinRequestNotFound = "Join request {0} was not found.";
+    public const string JoinRequestAlreadyPending =
+        "You have already asked to join {0}. Its coordinator will review the request.";
+    public const string AlreadyEventMember = "{0} is already a member of {1}.";
+    public const string SelfAlreadyEventMember = "You are already a member of {0}.";
+    public const string RequestAlreadyReviewed = "This request has already been {0}.";
 }

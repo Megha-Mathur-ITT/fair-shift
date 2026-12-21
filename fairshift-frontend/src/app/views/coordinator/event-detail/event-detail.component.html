@@ -1,0 +1,166 @@
+<a mat-button class="back-link" [routerLink]="eventsPath">
+  <mat-icon>arrow_back</mat-icon>
+  All events
+</a>
+
+@if (event(); as event) {
+  <mat-card appearance="outlined" class="event-card">
+    <mat-card-content>
+      <div class="event-card__heading">
+        <div>
+          <h1 class="event-card__title">
+            {{ event.title }}
+            <span
+              class="status-pill"
+              [class.status-pill--active]="event.acceptsChanges"
+              [class.status-pill--inactive]="!event.acceptsChanges"
+            >
+              {{ statusLabels[event.status] }}
+            </span>
+          </h1>
+          <p class="muted event-card__facts">
+            <span><mat-icon inline>place</mat-icon> {{ event.venue }}</span>
+            <span>
+              <mat-icon inline>calendar_today</mat-icon>
+              {{ event.startDate | date: 'EEE d MMM y' }} – {{ event.endDate | date: 'EEE d MMM y' }}
+            </span>
+          </p>
+        </div>
+
+        <div class="event-card__actions">
+          @if (event.acceptsChanges) {
+            <button mat-stroked-button type="button" (click)="editEvent(event)">
+              <mat-icon>edit</mat-icon>
+              Edit
+            </button>
+          }
+          @if (event.status !== 'Closed') {
+            <button mat-stroked-button type="button" (click)="closeEvent(event)">
+              <mat-icon>lock</mat-icon>
+              Close event
+            </button>
+          }
+        </div>
+      </div>
+
+      <mat-form-field appearance="outline" class="strategy-field" subscriptSizing="dynamic">
+        <mat-label>Matching strategy</mat-label>
+        <mat-select
+          [value]="event.matchingStrategy"
+          [disabled]="!event.acceptsChanges"
+          (selectionChange)="changeStrategy($event.value)"
+        >
+          @for (strategy of strategies; track strategy) {
+            <mat-option [value]="strategy">{{ strategyLabels[strategy] }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>Used when auto-assigning volunteers to this event's shifts.</mat-hint>
+      </mat-form-field>
+
+      @if (!event.acceptsChanges) {
+        <p class="dialog-note read-only-note">
+          <mat-icon inline>lock</mat-icon>
+          This event is {{ statusLabels[event.status].toLowerCase() }} and read-only. Shifts can be viewed but not changed.
+        </p>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  @if (conflictNotice(); as notice) {
+    <mat-card appearance="outlined" class="conflict-card" role="alert">
+      <mat-card-content>
+        <div class="conflict-card__heading">
+          <mat-icon>warning</mat-icon>
+          <strong>{{ notice.shiftTitle }}: existing assignments need your attention</strong>
+          <span class="page-toolbar__spacer"></span>
+          <button mat-icon-button type="button" matTooltip="Dismiss" (click)="dismissConflicts()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+        <ul>
+          @for (message of notice.messages; track message) {
+            <li>{{ message }}</li>
+          }
+        </ul>
+        <p class="muted">Nobody was removed. Adjust the shift or the assignments as needed.</p>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <app-join-requests-card [eventId]="event.eventId" [acceptsChanges]="event.acceptsChanges" />
+
+  <div class="page-toolbar">
+    <h2 class="section-title">Shifts</h2>
+    <span class="page-toolbar__spacer"></span>
+    @if (event.acceptsChanges) {
+      <button mat-flat-button type="button" (click)="addShift(event)">
+        <mat-icon>add</mat-icon>
+        Add shift
+      </button>
+    }
+  </div>
+
+  <mat-card appearance="outlined" class="table-card">
+    @if (isLoadingShifts()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    @if (!isLoadingShifts() && shifts().length === 0) {
+      <app-empty-state icon="schedule" title="No shifts yet" message="Add shifts with a time, required skill and headcount." />
+    } @else {
+      <table mat-table [dataSource]="shifts()" class="data-table">
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef>Shift</th>
+          <td mat-cell *matCellDef="let shift" [class.cancelled]="shift.isCancelled">{{ shift.title }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="when">
+          <th mat-header-cell *matHeaderCellDef>When</th>
+          <td mat-cell *matCellDef="let shift" [class.cancelled]="shift.isCancelled">
+            {{ shift.startTime | date: 'EEE d MMM, HH:mm' }}–{{ shift.endTime | date: 'HH:mm' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="skill">
+          <th mat-header-cell *matHeaderCellDef>Required skill</th>
+          <td mat-cell *matCellDef="let shift" class="muted">{{ shift.requiredSkillName ?? 'Any skill' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="staffing">
+          <th mat-header-cell *matHeaderCellDef>Staffing</th>
+          <td mat-cell *matCellDef="let shift">
+            @if (shift.isCancelled) {
+              <span class="status-pill status-pill--inactive">Cancelled</span>
+            } @else {
+              {{ assignedCount(shift) }} / {{ shift.headcount }}
+              <span
+                class="status-pill"
+                [class.status-pill--active]="assignedCount(shift) < shift.headcount"
+                [class.status-pill--inactive]="assignedCount(shift) >= shift.headcount"
+              >
+                {{ assignedCount(shift) < shift.headcount ? 'Open' : 'Filled' }}
+              </span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let shift" class="actions-cell">
+            @if (event.acceptsChanges && !shift.isCancelled) {
+              <button mat-icon-button type="button" matTooltip="Edit shift" (click)="editShift(event, shift)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button type="button" matTooltip="Cancel shift" (click)="cancelShift(shift)">
+                <mat-icon>event_busy</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    }
+  </mat-card>
+}

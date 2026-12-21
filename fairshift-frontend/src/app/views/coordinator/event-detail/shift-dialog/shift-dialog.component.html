@@ -1,0 +1,65 @@
+<h2 mat-dialog-title>{{ shiftToEdit ? 'Edit shift' : 'Add shift' }}</h2>
+
+<mat-dialog-content>
+  @if (errorMessage()) {
+    <p class="dialog-error" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (shiftToEdit && shiftToEdit.confirmedCount + shiftToEdit.pendingCount > 0) {
+    <p class="dialog-note">
+      This shift already has volunteers. After saving, any conflicts are listed for you; nobody is removed automatically.
+    </p>
+  }
+
+  <form id="shift-form" class="dialog-form" [formGroup]="shiftForm" (ngSubmit)="save()" novalidate>
+    <mat-form-field appearance="outline">
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title" placeholder="Registration Desk AM" />
+      <mat-error>Title must be 2 to 160 characters.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Date</mat-label>
+      <input matInput type="date" formControlName="date" [min]="data.event.startDate" [max]="data.event.endDate" />
+      <mat-hint>Within the event: {{ data.event.startDate }} to {{ data.event.endDate }}</mat-hint>
+      <mat-error>Date is required.</mat-error>
+    </mat-form-field>
+
+    <div class="shift-times">
+      <mat-form-field appearance="outline">
+        <mat-label>Start time</mat-label>
+        <input matInput type="time" formControlName="startTime" />
+        <mat-error>Start time is required.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>End time</mat-label>
+        <input matInput type="time" formControlName="endTime" />
+        <mat-error>End time is required.</mat-error>
+      </mat-form-field>
+    </div>
+    @if (shiftForm.hasError('endNotAfterStart')) {
+      <p class="dialog-error" role="alert">The shift must end after it starts, on the same day.</p>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Required skill</mat-label>
+      <mat-select formControlName="requiredSkillId">
+        <mat-option [value]="null">Any skill</mat-option>
+        @for (skill of skillOptions; track skill.skillId) {
+          <mat-option [value]="skill.skillId">{{ skill.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Headcount</mat-label>
+      <input matInput type="number" formControlName="headcount" [min]="minHeadcount" />
+      <mat-error>Headcount must be at least 1.</mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Cancel</button>
+  <button mat-flat-button type="submit" form="shift-form" [disabled]="isSaving()">Save</button>
+</mat-dialog-actions>

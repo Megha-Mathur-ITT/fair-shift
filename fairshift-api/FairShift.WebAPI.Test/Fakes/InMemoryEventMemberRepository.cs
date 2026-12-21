@@ -7,7 +7,6 @@ namespace FairShift.WebAPI.Test.Fakes;
 internal class InMemoryEventMemberRepository : IEventMemberRepository
 {
     private readonly List<EventMember> _pendingAdds = [];
-    private readonly List<EventMember> _pendingRemovals = [];
 
     public List<EventMember> SavedMembers { get; } = [];
 
@@ -15,19 +14,18 @@ internal class InMemoryEventMemberRepository : IEventMemberRepository
         Task.FromResult(SavedMembers.Any(member =>
             member.EventId == eventId && member.UserId == userId && member.Role == role));
 
+    public Task<bool> HasRoleOnAnyEventAsync(int userId, EventRole role) =>
+        Task.FromResult(SavedMembers.Any(member => member.UserId == userId && member.Role == role));
+
     public Task<EventMember?> FindByEventAndUserAsync(int eventId, int userId) =>
         Task.FromResult(SavedMembers.FirstOrDefault(member => member.EventId == eventId && member.UserId == userId));
 
     public void Add(EventMember member) => _pendingAdds.Add(member);
 
-    public void Remove(EventMember member) => _pendingRemovals.Add(member);
-
     public Task SaveChangesAsync()
     {
         SavedMembers.AddRange(_pendingAdds);
-        SavedMembers.RemoveAll(_pendingRemovals.Contains);
         _pendingAdds.Clear();
-        _pendingRemovals.Clear();
         return Task.CompletedTask;
     }
 }
