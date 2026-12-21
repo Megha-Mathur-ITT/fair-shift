@@ -37,6 +37,10 @@ export class AuthService {
     return this.http.get<CurrentUser>(`${this.authUrl}/me`);
   }
 
+  refreshSession(): Observable<CurrentUser> {
+    return this.getCurrentUser().pipe(tap(currentUser => this.sessionStore.refreshFrom(currentUser)));
+  }
+
   logout(): void {
     this.sessionStore.end();
   }

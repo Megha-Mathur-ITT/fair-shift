@@ -1,0 +1,59 @@
+<app-page-header title="Event proposals" subtitle="Users asking to run their own event" />
+
+<mat-card appearance="outlined" class="table-card">
+  @if (isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (!isLoading() && proposals().length === 0) {
+    <app-empty-state
+      icon="post_add"
+      title="No pending proposals"
+      message="New event proposals will appear here."
+    />
+  } @else {
+    <table mat-table [dataSource]="proposals()" class="data-table">
+      <ng-container matColumnDef="requester">
+        <th mat-header-cell *matHeaderCellDef>Requester</th>
+        <td mat-cell *matCellDef="let proposal">
+          <div>{{ proposal.requester.name }}</div>
+          <div class="muted">{{ proposal.requester.email }}</div>
+          <div class="muted">Skills: {{ proposal.requester.skillNames.join(', ') || 'none' }}</div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="event">
+        <th mat-header-cell *matHeaderCellDef>Event</th>
+        <td mat-cell *matCellDef="let proposal">
+          <div>{{ proposal.title }}</div>
+          <div class="muted">{{ proposal.venue }}</div>
+          <div class="muted">
+            {{ proposal.startDate | date: 'd MMM y' }} – {{ proposal.endDate | date: 'd MMM y' }}
+            · {{ strategyLabel(proposal) }}
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="message">
+        <th mat-header-cell *matHeaderCellDef>Message</th>
+        <td mat-cell *matCellDef="let proposal">{{ proposal.message ?? '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="requestedAt">
+        <th mat-header-cell *matHeaderCellDef>Requested</th>
+        <td mat-cell *matCellDef="let proposal">{{ proposal.createdAt | date: 'd MMM y, h:mm a' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let proposal" class="actions-cell">
+          <button mat-button type="button" (click)="reject(proposal)">Reject</button>
+          <button mat-flat-button type="button" (click)="approve(proposal)">Approve</button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+  }
+</mat-card>

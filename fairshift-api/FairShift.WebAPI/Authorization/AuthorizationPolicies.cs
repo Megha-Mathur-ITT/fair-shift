@@ -4,4 +4,6 @@ public static class AuthorizationPolicies
 {
     public const string PlatformAdmin = nameof(PlatformAdmin);
     public const string EventCoordinator = nameof(EventCoordinator);
+    public const string EventViewer = nameof(EventViewer);
+    public const string EventCreator = nameof(EventCreator);
 }

@@ -1,0 +1,19 @@
+<app-page-header title="Propose an event" subtitle="An Admin approves it, then you become its coordinator." />
+
+<mat-card appearance="outlined">
+  <mat-card-content>
+    @if (pendingProposal(); as proposal) {
+      <p>
+        Your proposal <strong>{{ proposal.title }}</strong> is waiting for review. You can send another once it is
+        decided. Track it under <a [routerLink]="myRequestsPath">My requests</a>.
+      </p>
+    } @else {
+      <p>Share the event details and a short message. The Admin also sees your skills.</p>
+    }
+  </mat-card-content>
+  <mat-card-actions align="end">
+    <button mat-flat-button type="button" [disabled]="isLoading() || !!pendingProposal()" (click)="proposeEvent()">
+      Propose an event
+    </button>
+  </mat-card-actions>
+</mat-card>

@@ -7,7 +7,7 @@ public interface IReactivationRequestRepository
 {
     Task<ReactivationRequest?> FindWithUserByIdAsync(int requestId);
     Task<bool> HasPendingRequestForUserAsync(int userId);
-    Task<List<ReactivationRequest>> GetByStatusWithUsersAsync(ReactivationRequestStatus status);
+    Task<List<ReactivationRequest>> GetByStatusWithUsersAsync(ReviewStatus status);
     void Add(ReactivationRequest request);
     Task SaveChangesAsync();
 }

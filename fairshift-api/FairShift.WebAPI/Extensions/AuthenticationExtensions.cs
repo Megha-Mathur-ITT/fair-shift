@@ -35,13 +35,20 @@ public static class AuthenticationExtensions
                 };
             });
 
+        services.AddScoped<EventRouteResolver>();
         services.AddScoped<IAuthorizationHandler, ActivePlatformAdminHandler>();
         services.AddScoped<IAuthorizationHandler, EventCoordinatorHandler>();
+        services.AddScoped<IAuthorizationHandler, EventViewerHandler>();
+        services.AddScoped<IAuthorizationHandler, EventCreatorHandler>();
         services.AddAuthorizationBuilder()
             .AddPolicy(AuthorizationPolicies.PlatformAdmin, policy =>
-                policy.AddRequirements(new ActivePlatformAdminRequirement()))
+                policy.AddRequirements(new ActivePlatformAdminHandler.Requirement()))
             .AddPolicy(AuthorizationPolicies.EventCoordinator, policy =>
-                policy.AddRequirements(new EventCoordinatorRequirement()));
+                policy.AddRequirements(new EventCoordinatorHandler.Requirement()))
+            .AddPolicy(AuthorizationPolicies.EventViewer, policy =>
+                policy.AddRequirements(new EventViewerHandler.Requirement()))
+            .AddPolicy(AuthorizationPolicies.EventCreator, policy =>
+                policy.AddRequirements(new EventCreatorHandler.Requirement()));
 
         return services;
     }

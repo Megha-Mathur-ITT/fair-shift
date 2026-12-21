@@ -39,7 +39,7 @@ public class ReactivationServiceTests
         await _reactivationService.SubmitReactivationRequestAsync(RequestFrom(_inactive.Email, "Back for Tech Fest"));
 
         var pending = Assert.Single(
-            await _reactivationService.GetReactivationRequestsAsync(ReactivationRequestStatus.Pending));
+            await _reactivationService.GetReactivationRequestsAsync(ReviewStatus.Pending));
         Assert.Equal(_inactive.Id, pending.UserId);
         Assert.Equal("Back for Tech Fest", pending.Message);
         Assert.Equal(AccountStatus.Inactive, _inactive.AccountStatus);
@@ -55,7 +55,7 @@ public class ReactivationServiceTests
             AnitaId,
             new ReviewReactivationRequest());
 
-        Assert.Equal(ReactivationRequestStatus.Approved, approved.Status);
+        Assert.Equal(ReviewStatus.Approved, approved.Status);
         Assert.Equal(AnitaId, _requestRepository.SavedRequests.Single().ReviewedByUserId);
         var login = await _authService.LoginAsync(
             new LoginRequest { Email = _inactive.Email, Password = DemoUsers.Password });
@@ -70,7 +70,7 @@ public class ReactivationServiceTests
         var rejected = await _reactivationService.RejectReactivationRequestAsync(
             requestId, AnitaId, new ReviewReactivationRequest { AdminNote = "Not this season" });
 
-        Assert.Equal(ReactivationRequestStatus.Rejected, rejected.Status);
+        Assert.Equal(ReviewStatus.Rejected, rejected.Status);
         Assert.Equal("Not this season", rejected.AdminNote);
         Assert.Equal(AccountStatus.Inactive, _inactive.AccountStatus);
     }

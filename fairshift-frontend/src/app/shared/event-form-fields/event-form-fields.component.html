@@ -1,0 +1,38 @@
+<mat-form-field appearance="outline">
+  <mat-label>Title</mat-label>
+  <input matInput [formControl]="form().controls.title" placeholder="Tech Fest 2027" />
+  <mat-error>Title must be 2 to 160 characters.</mat-error>
+</mat-form-field>
+
+<mat-form-field appearance="outline">
+  <mat-label>Venue</mat-label>
+  <input matInput [formControl]="form().controls.venue" placeholder="Main Campus" />
+  <mat-error>Venue must be 2 to 160 characters.</mat-error>
+</mat-form-field>
+
+<mat-form-field appearance="outline">
+  <mat-label>Start date</mat-label>
+  <input matInput type="date" [formControl]="form().controls.startDate" />
+  <mat-error>Start date is required.</mat-error>
+</mat-form-field>
+
+<mat-form-field appearance="outline">
+  <mat-label>End date</mat-label>
+  <input matInput type="date" [formControl]="form().controls.endDate" />
+  <mat-error>End date is required.</mat-error>
+</mat-form-field>
+@if (form().hasError('endBeforeStart')) {
+  <p class="dialog-error" role="alert">The end date cannot be before the start date.</p>
+}
+
+@if (showsStrategy()) {
+  <mat-form-field appearance="outline">
+    <mat-label>Matching strategy</mat-label>
+    <mat-select [formControl]="form().controls.matchingStrategy">
+      @for (strategy of strategies; track strategy) {
+        <mat-option [value]="strategy">{{ strategyLabels[strategy] }}</mat-option>
+      }
+    </mat-select>
+    <mat-hint>Used by auto-assign. You can change it later.</mat-hint>
+  </mat-form-field>
+}

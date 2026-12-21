@@ -1,4 +1,4 @@
-export type ReactivationRequestStatus = 'Pending' | 'Approved' | 'Rejected';
+import { ReviewStatus } from './review.models';
 
 export interface ReactivationRequest {
   requestId: number;
@@ -6,7 +6,7 @@ export interface ReactivationRequest {
   userName: string;
   userEmail: string;
   message: string | null;
-  status: ReactivationRequestStatus;
+  status: ReviewStatus;
   createdAt: string;
   reviewedAt: string | null;
   adminNote: string | null;

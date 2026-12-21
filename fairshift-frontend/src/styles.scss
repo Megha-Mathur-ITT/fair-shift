@@ -34,7 +34,7 @@ body {
   ));
 }
 
-.admin-toolbar {
+.page-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -42,15 +42,15 @@ body {
   margin-bottom: 16px;
 }
 
-.admin-toolbar__spacer {
+.page-toolbar__spacer {
   flex: 1;
 }
 
-.admin-table-card {
+.table-card {
   overflow-x: auto;
 }
 
-.admin-table {
+.data-table {
   width: 100%;
 
   .actions-cell {
@@ -80,6 +80,21 @@ body {
 .status-pill--inactive {
   background: var(--mat-sys-surface-container-highest);
   color: var(--mat-sys-on-surface-variant);
+}
+
+.status-pill--pending {
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+.status-pill--approved {
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.status-pill--rejected {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
 }
 
 .dialog-form {

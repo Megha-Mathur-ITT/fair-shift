@@ -1,17 +1,17 @@
 <app-page-header title="Skills" subtitle="Skills catalog used by shifts and volunteer profiles" />
 
-<div class="admin-toolbar">
+<div class="page-toolbar">
   <mat-slide-toggle [checked]="showRetired()" (change)="changeShowRetired($event.checked)">
     Show retired skills
   </mat-slide-toggle>
-  <span class="admin-toolbar__spacer"></span>
+  <span class="page-toolbar__spacer"></span>
   <button mat-flat-button type="button" (click)="addSkill()">
     <mat-icon>add</mat-icon>
     Add skill
   </button>
 </div>
 
-<mat-card appearance="outlined" class="admin-table-card">
+<mat-card appearance="outlined" class="table-card">
   @if (isLoading()) {
     <mat-progress-bar mode="indeterminate" />
   }
@@ -19,7 +19,7 @@
   @if (!isLoading() && skills().length === 0) {
     <app-empty-state icon="workspace_premium" title="No skills yet" message="Add the first skill to the catalog." />
   } @else {
-    <table mat-table [dataSource]="skills()" class="admin-table">
+    <table mat-table [dataSource]="skills()" class="data-table">
       <ng-container matColumnDef="name">
         <th mat-header-cell *matHeaderCellDef>Name</th>
         <td mat-cell *matCellDef="let skill">{{ skill.name }}</td>

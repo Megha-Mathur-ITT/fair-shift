@@ -1,0 +1,39 @@
+<mat-card appearance="outlined" class="table-card">
+  @if (rows().length === 0) {
+    <mat-card-content>
+      <p class="muted">You have not sent any requests yet.</p>
+    </mat-card-content>
+  } @else {
+    <table mat-table [dataSource]="rows()" class="data-table">
+      <ng-container matColumnDef="kind">
+        <th mat-header-cell *matHeaderCellDef>Request</th>
+        <td mat-cell *matCellDef="let row">{{ row.kind }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="eventTitle">
+        <th mat-header-cell *matHeaderCellDef>Event</th>
+        <td mat-cell *matCellDef="let row">{{ row.eventTitle }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>Sent</th>
+        <td mat-cell *matCellDef="let row">{{ row.createdAt | date: 'd MMM y' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="status-pill status-pill--{{ row.status.toLowerCase() }}">{{ row.status }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="reviewNote">
+        <th mat-header-cell *matHeaderCellDef>Reviewer note</th>
+        <td mat-cell *matCellDef="let row">{{ row.reviewNote ?? '—' }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  }
+</mat-card>

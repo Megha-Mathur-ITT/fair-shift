@@ -1,8 +1,10 @@
 using FairShift.WebAPI.Service.Services.Auth;
 using FairShift.WebAPI.Service.Services.Events;
+using FairShift.WebAPI.Service.Services.Onboarding;
 using FairShift.WebAPI.Service.Services.Reactivation;
 using FairShift.WebAPI.Service.Services.RuleSettings;
 using FairShift.WebAPI.Service.Services.Security;
+using FairShift.WebAPI.Service.Services.Shifts;
 using FairShift.WebAPI.Service.Services.Skills;
 using FairShift.WebAPI.Service.Services.Users;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,11 +21,16 @@ public static class DependencyInjection
 
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserAdministrationService, UserAdministrationService>();
+        services.AddScoped<IEventLifecycle, EventLifecycle>();
         services.AddScoped<IEventService, EventService>();
-        services.AddScoped<IEventMembershipService, EventMembershipService>();
+        services.AddScoped<IShiftService, ShiftService>();
+        services.AddScoped<IAssignmentConflictFinder, AssignmentConflictFinder>();
         services.AddScoped<ISkillService, SkillService>();
         services.AddScoped<IRuleSettingsService, RuleSettingsService>();
         services.AddScoped<IReactivationService, ReactivationService>();
+        services.AddScoped<IUserSkillService, UserSkillService>();
+        services.AddScoped<IEventProposalService, EventProposalService>();
+        services.AddScoped<IEventJoinRequestService, EventJoinRequestService>();
 
         return services;
     }

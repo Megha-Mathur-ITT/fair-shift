@@ -1,6 +1,39 @@
-<app-page-header title="Coordinator dashboard" [subtitle]="'Coordinating: ' + coordinatedEvents" />
-<app-empty-state
-  icon="event_note"
-  title="Nothing here yet"
-  message="Your events, shifts and coverage will appear here."
-/>
+<app-page-header title="Coordinator dashboard" subtitle="Your events at a glance" />
+
+<div class="page-toolbar">
+  <h2 class="section-title">Your events</h2>
+  <span class="page-toolbar__spacer"></span>
+  <a mat-stroked-button [routerLink]="eventsPath">
+    <mat-icon>event_note</mat-icon>
+    Manage events
+  </a>
+</div>
+
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (events().length === 0) {
+  <app-empty-state icon="event_note" title="No events yet" message="Events you coordinate will appear here." />
+} @else {
+  <div class="event-grid">
+    @for (event of events(); track event.eventId) {
+      <a class="event-link" [routerLink]="detailPath(event.eventId)">
+        <mat-card appearance="outlined" class="event-tile">
+          <div class="event-tile__heading">
+            <h3>{{ event.title }}</h3>
+            <span
+              class="status-pill"
+              [class.status-pill--active]="event.acceptsChanges"
+              [class.status-pill--inactive]="!event.acceptsChanges"
+            >
+              {{ statusLabels[event.status] }}
+            </span>
+          </div>
+          <p class="muted">{{ event.venue }}</p>
+          <p class="muted">
+            {{ event.startDate | date: 'd MMM y' }} – {{ event.endDate | date: 'd MMM y' }}
+          </p>
+        </mat-card>
+      </a>
+    }
+  </div>
+}

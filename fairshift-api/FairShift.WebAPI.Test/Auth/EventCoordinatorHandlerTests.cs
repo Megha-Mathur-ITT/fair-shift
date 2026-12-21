@@ -1,17 +1,18 @@
-using System.Security.Claims;
+using FairShift.WebAPI.Common.Constants;
 using FairShift.WebAPI.Authorization;
 using FairShift.WebAPI.Repository.Entities;
 using FairShift.WebAPI.Repository.Enums;
-using FairShift.WebAPI.Service.Services.Security;
 using FairShift.WebAPI.Test.Fakes;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 
 namespace FairShift.WebAPI.Test.Auth;
 
 public class EventCoordinatorHandlerTests
 {
     private const int TechFestId = 1;
+    private const int TechFestShiftId = 5;
+    private const int TechFestJoinRequestId = 7;
+    private const int CharityDriveId = 2;
     private const int KaranId = 10;
     private const int RahulId = 11;
 
@@ -22,9 +23,17 @@ public class EventCoordinatorHandlerTests
         var memberRepository = new InMemoryEventMemberRepository();
         memberRepository.SavedMembers.AddRange([
             new EventMember { EventId = TechFestId, UserId = KaranId, Role = EventRole.Coordinator },
-            new EventMember { EventId = TechFestId, UserId = RahulId, Role = EventRole.Volunteer }
+            new EventMember { EventId = TechFestId, UserId = RahulId, Role = EventRole.Volunteer },
+            new EventMember { EventId = CharityDriveId, UserId = KaranId, Role = EventRole.Volunteer }
         ]);
-        _handler = new EventCoordinatorHandler(memberRepository);
+        var eventRepository = new InMemoryEventRepository();
+        var shiftRepository = new InMemoryShiftRepository(eventRepository);
+        shiftRepository.SavedShifts.Add(new Shift { Id = TechFestShiftId, EventId = TechFestId });
+        var joinRequestRepository = new InMemoryEventJoinRequestRepository(eventRepository, new InMemoryUserRepository());
+        joinRequestRepository.SavedRequests.Add(new EventJoinRequest { Id = TechFestJoinRequestId, EventId = TechFestId });
+
+        _handler = new EventCoordinatorHandler(
+            memberRepository, new EventRouteResolver(shiftRepository, joinRequestRepository));
     }
 
     [Fact]
@@ -57,13 +66,52 @@ public class EventCoordinatorHandlerTests
         Assert.False(context.HasSucceeded);
     }
 
-    internal static AuthorizationHandlerContext AuthorizationContextFor(int userId, int eventId)
+    [Fact]
+    public async Task S51_CoordinatorOnOneEvent_IsOnlyAVolunteerOnAnother()
     {
-        var user = new ClaimsPrincipal(new ClaimsIdentity(
-            [new Claim(FairShiftClaimTypes.UserId, userId.ToString())], "Test"));
-        var httpContext = new DefaultHttpContext();
-        httpContext.Request.RouteValues["eventId"] = eventId.ToString();
+        var context = AuthorizationContextFor(KaranId, CharityDriveId);
 
-        return new AuthorizationHandlerContext([new EventCoordinatorRequirement()], user, httpContext);
+        await _handler.HandleAsync(context);
+
+        Assert.False(context.HasSucceeded);
     }
+
+    [Fact]
+    public async Task ShiftRoute_IsAuthorizedAgainstTheShiftsEvent()
+    {
+        var context = AuthorizationContexts.For(
+            new EventCoordinatorHandler.Requirement(), KaranId, (RouteParameters.ShiftId, TechFestShiftId));
+
+        await _handler.HandleAsync(context);
+
+        Assert.True(context.HasSucceeded);
+    }
+
+    [Fact]
+    public async Task UnknownShift_IsDenied()
+    {
+        var context = AuthorizationContexts.For(
+            new EventCoordinatorHandler.Requirement(), KaranId, (RouteParameters.ShiftId, 999));
+
+        await _handler.HandleAsync(context);
+
+        Assert.False(context.HasSucceeded);
+    }
+
+    [Theory]
+    [InlineData(KaranId, true)]
+    [InlineData(RahulId, false)]
+    public async Task O09_JoinRequestRoute_OnlyThatEventsCoordinatorMayReview(int userId, bool expectedAllowed)
+    {
+        var context = AuthorizationContexts.For(
+            new EventCoordinatorHandler.Requirement(), userId, (RouteParameters.JoinRequestId, TechFestJoinRequestId));
+
+        await _handler.HandleAsync(context);
+
+        Assert.Equal(expectedAllowed, context.HasSucceeded);
+    }
+
+    internal static AuthorizationHandlerContext AuthorizationContextFor(int userId, int eventId) =>
+        AuthorizationContexts.For(
+            new EventCoordinatorHandler.Requirement(), userId, (RouteParameters.EventId, eventId));
 }

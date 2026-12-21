@@ -1,7 +1,7 @@
 import { computed, Injectable, signal } from '@angular/core';
 
 import { ROUTE_PATHS, SESSION_STORAGE_KEY } from '../constants/app.constants';
-import { AppRole, AuthSession, EventRole } from '../models/auth.models';
+import { AppRole, AuthSession, CurrentUser, EventRole } from '../models/auth.models';
 import { homePathFor, rolesOf } from './app-role';
 
 @Injectable({ providedIn: 'root' })
@@ -17,6 +17,19 @@ export class AuthSessionStore {
   start(session: AuthSession): void {
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
     this.currentSession.set(session);
+  }
+
+  /** Picks up roles granted after login (approved requests) without logging out. */
+  refreshFrom(currentUser: CurrentUser): void {
+    const session = this.currentSession();
+    if (session) {
+      this.start({
+        ...session,
+        name: currentUser.name,
+        isPlatformAdmin: currentUser.isPlatformAdmin,
+        eventMemberships: currentUser.eventMemberships
+      });
+    }
   }
 
   end(): void {

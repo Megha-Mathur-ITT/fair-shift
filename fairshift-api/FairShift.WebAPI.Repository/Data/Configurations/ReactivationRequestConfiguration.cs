@@ -11,7 +11,7 @@ internal class ReactivationRequestConfiguration : IEntityTypeConfiguration<React
     {
         entity.ToTable("ReactivationRequest", t => t.HasCheckConstraint(
             "CK_ReactivationRequest_Status",
-            EnumSql.AllValues<ReactivationRequestStatus>(nameof(ReactivationRequest.Status))));
+            EnumSql.AllValues<ReviewStatus>(nameof(ReactivationRequest.Status))));
         entity.HasKey(x => x.Id);
 
         entity.Property(x => x.Message).HasMaxLength(500);

@@ -20,6 +20,11 @@ internal class EventMemberRepository : IEventMemberRepository
             member.EventId == eventId && member.UserId == userId && member.Role == role);
     }
 
+    public Task<bool> HasRoleOnAnyEventAsync(int userId, EventRole role)
+    {
+        return _dbContext.EventMembers.AnyAsync(member => member.UserId == userId && member.Role == role);
+    }
+
     public Task<EventMember?> FindByEventAndUserAsync(int eventId, int userId)
     {
         return _dbContext.EventMembers.FirstOrDefaultAsync(member =>
@@ -29,11 +34,6 @@ internal class EventMemberRepository : IEventMemberRepository
     public void Add(EventMember member)
     {
         _dbContext.EventMembers.Add(member);
-    }
-
-    public void Remove(EventMember member)
-    {
-        _dbContext.EventMembers.Remove(member);
     }
 
     public Task SaveChangesAsync()

@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 
 import { AuthSessionStore } from '../core/auth/auth-session.store';
-import { REQUIRED_ROLE_KEY, ROUTE_SEGMENTS } from '../core/constants/app.constants';
+import { EVENT_ID_ROUTE_PARAM, REQUIRED_ROLE_KEY, ROUTE_SEGMENTS } from '../core/constants/app.constants';
 import { authGuard } from '../core/guards/auth.guard';
 import { guestGuard } from '../core/guards/guest.guard';
 import { roleGuard } from '../core/guards/role.guard';
@@ -37,6 +37,63 @@ const adminRoutes: Routes = [
     title: 'Reactivation requests | FairShift',
     loadComponent: () => import('../views/admin/reactivation-requests/reactivation-requests.component')
       .then(m => m.ReactivationRequestsComponent)
+  },
+  {
+    path: ROUTE_SEGMENTS.eventProposals,
+    title: 'Event proposals | FairShift',
+    loadComponent: () => import('../views/admin/event-proposals/event-proposals.component')
+      .then(m => m.EventProposalsComponent)
+  }
+];
+
+const coordinatorRoutes: Routes = [
+  {
+    path: '',
+    title: 'Coordinator | FairShift',
+    loadComponent: () => import('../views/coordinator/coordinator-dashboard/coordinator-dashboard.component')
+      .then(m => m.CoordinatorDashboardComponent)
+  },
+  {
+    path: ROUTE_SEGMENTS.events,
+    title: 'Events | FairShift',
+    loadComponent: () => import('../views/coordinator/events-list/events-list.component')
+      .then(m => m.EventsListComponent)
+  },
+  {
+    path: `${ROUTE_SEGMENTS.events}/:${EVENT_ID_ROUTE_PARAM}`,
+    title: 'Event | FairShift',
+    loadComponent: () => import('../views/coordinator/event-detail/event-detail.component')
+      .then(m => m.EventDetailComponent)
+  }
+];
+
+const getInvolvedRoutes: Routes = [
+  {
+    path: '',
+    title: 'Get involved | FairShift',
+    loadComponent: () => import('../views/welcome/welcome.component').then(m => m.WelcomeComponent)
+  },
+  {
+    path: ROUTE_SEGMENTS.joinEvent,
+    title: 'Join an event | FairShift',
+    loadComponent: () => import('../views/welcome/join-event/join-event.component').then(m => m.JoinEventComponent)
+  },
+  {
+    path: ROUTE_SEGMENTS.proposeEvent,
+    title: 'Propose an event | FairShift',
+    loadComponent: () => import('../views/welcome/propose-event/propose-event.component')
+      .then(m => m.ProposeEventComponent)
+  },
+  {
+    path: ROUTE_SEGMENTS.myRequests,
+    title: 'My requests | FairShift',
+    loadComponent: () => import('../views/welcome/my-requests/my-requests.component')
+      .then(m => m.MyRequestsComponent)
+  },
+  {
+    path: ROUTE_SEGMENTS.mySkills,
+    title: 'My skills | FairShift',
+    loadComponent: () => import('../views/welcome/my-skills/my-skills.component').then(m => m.MySkillsComponent)
   }
 ];
 
@@ -75,9 +132,7 @@ export const routes: Routes = [
         path: ROUTE_SEGMENTS.coordinator,
         canActivate: [roleGuard],
         data: requiredRole('coordinator'),
-        title: 'Coordinator | FairShift',
-        loadComponent: () => import('../views/coordinator/coordinator-dashboard/coordinator-dashboard.component')
-          .then(m => m.CoordinatorDashboardComponent)
+        children: coordinatorRoutes
       },
       {
         path: ROUTE_SEGMENTS.volunteer,
@@ -89,8 +144,9 @@ export const routes: Routes = [
       },
       {
         path: ROUTE_SEGMENTS.welcome,
-        title: 'Welcome | FairShift',
-        loadComponent: () => import('../views/welcome/welcome.component').then(m => m.WelcomeComponent)
+        loadComponent: () => import('../views/welcome/get-involved-layout/get-involved-layout.component')
+          .then(m => m.GetInvolvedLayoutComponent),
+        children: getInvolvedRoutes
       },
       {
         path: '',
