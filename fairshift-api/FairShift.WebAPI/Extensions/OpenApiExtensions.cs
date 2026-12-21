@@ -6,8 +6,9 @@ public static class OpenApiExtensions
 {
     private const string BearerSchemeName = "Bearer";
 
-    public static IServiceCollection AddOpenApiWithJwt(this IServiceCollection services) =>
-        services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+    public static IServiceCollection AddOpenApiWithJwt(this IServiceCollection services)
+    {
+        return services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
         {
             document.Components ??= new OpenApiComponents();
             document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
@@ -25,6 +26,7 @@ public static class OpenApiExtensions
             });
             return Task.CompletedTask;
         }));
+    }
 
     public static WebApplication UseSwaggerUiWithJwt(this WebApplication app)
     {

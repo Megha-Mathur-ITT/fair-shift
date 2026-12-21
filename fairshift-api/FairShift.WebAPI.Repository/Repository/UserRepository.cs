@@ -1,5 +1,6 @@
 using FairShift.WebAPI.Repository.Data;
 using FairShift.WebAPI.Repository.Entities;
+using FairShift.WebAPI.Repository.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace FairShift.WebAPI.Repository.Repository;
@@ -13,21 +14,61 @@ internal class UserRepository : IUserRepository
         _dbContext = dbContext;
     }
 
-    public Task<bool> EmailExistsAsync(string email) =>
-        _dbContext.Users.AnyAsync(user => user.Email == email);
+    public Task<bool> EmailExistsAsync(string email)
+    {
+        return _dbContext.Users.AnyAsync(user => user.Email == email);
+    }
 
-    public Task<User?> FindWithMembershipsByEmailAsync(string email) =>
-        UsersWithMemberships().FirstOrDefaultAsync(user => user.Email == email);
+    public Task<bool> ExistsAsync(int userId)
+    {
+        return _dbContext.Users.AnyAsync(user => user.Id == userId);
+    }
 
-    public Task<User?> FindWithMembershipsByIdAsync(int userId) =>
-        UsersWithMemberships().FirstOrDefaultAsync(user => user.Id == userId);
+    public Task<User?> FindWithMembershipsByEmailAsync(string email)
+    {
+        return UsersWithMemberships().FirstOrDefaultAsync(user => user.Email == email);
+    }
 
-    public void Add(User user) => _dbContext.Users.Add(user);
+    public Task<User?> FindWithMembershipsByIdAsync(int userId)
+    {
+        return UsersWithMemberships().FirstOrDefaultAsync(user => user.Id == userId);
+    }
 
-    public Task SaveChangesAsync() => _dbContext.SaveChangesAsync();
+    public Task<List<User>> GetWithMembershipsAsync(AccountStatus? accountStatus = null)
+    {
+        return UsersWithMemberships()
+            .Where(user => accountStatus == null || user.AccountStatus == accountStatus)
+            .OrderBy(user => user.Name)
+            .AsNoTracking()
+            .ToListAsync();
+    }
 
-    private IQueryable<User> UsersWithMemberships() =>
-        _dbContext.Users
+    public Task<int> CountActivePlatformAdminsAsync()
+    {
+        return _dbContext.Users.CountAsync(user =>
+            user.IsPlatformAdmin && user.AccountStatus == AccountStatus.Active);
+    }
+
+    public Task<bool> IsActivePlatformAdminAsync(int userId)
+    {
+        return _dbContext.Users.AnyAsync(user =>
+            user.Id == userId && user.IsPlatformAdmin && user.AccountStatus == AccountStatus.Active);
+    }
+
+    public void Add(User user)
+    {
+        _dbContext.Users.Add(user);
+    }
+
+    public Task SaveChangesAsync()
+    {
+        return _dbContext.SaveChangesAsync();
+    }
+
+    private IQueryable<User> UsersWithMemberships()
+    {
+        return _dbContext.Users
             .Include(user => user.EventMemberships)
             .ThenInclude(membership => membership.Event);
+    }
 }

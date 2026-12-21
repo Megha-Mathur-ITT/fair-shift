@@ -6,6 +6,7 @@ using FairShift.WebAPI.Repository.Models.RequestModels;
 using FairShift.WebAPI.Repository.Models.ResponseModels;
 using FairShift.WebAPI.Repository.Repository;
 using FairShift.WebAPI.Service.Services.Security;
+using FairShift.WebAPI.Service.Services.Users;
 
 namespace FairShift.WebAPI.Service.Services.Auth;
 
@@ -30,13 +31,13 @@ internal class AuthService : IAuthService
 
     public async Task<RegisterResponse> RegisterAsync(RegisterRequest request)
     {
-        var email = NormalizeEmail(request.Email);
-        if (await _userRepository.EmailExistsAsync(email))
+        var normalizedEmail = EmailNormalizer.Normalize(request.Email);
+        if (await _userRepository.EmailExistsAsync(normalizedEmail))
         {
             throw new ConflictException(ResponseMessages.EmailAlreadyRegistered, ErrorCodes.EmailAlreadyRegistered);
         }
 
-        _userRepository.Add(CreateMemberWithoutEventRoles(request, email));
+        _userRepository.Add(CreateMemberWithoutEventRoles(request, normalizedEmail));
         await _userRepository.SaveChangesAsync();
 
         return new RegisterResponse(ResponseMessages.RegistrationSuccessful);
@@ -44,7 +45,7 @@ internal class AuthService : IAuthService
 
     public async Task<LoginResponse> LoginAsync(LoginRequest request)
     {
-        var user = await _userRepository.FindWithMembershipsByEmailAsync(NormalizeEmail(request.Email));
+        var user = await _userRepository.FindWithMembershipsByEmailAsync(EmailNormalizer.Normalize(request.Email));
         if (user is null || !_passwordHasher.Verify(request.Password, user.PasswordHash))
         {
             throw new InvalidCredentialsException();
@@ -65,7 +66,7 @@ internal class AuthService : IAuthService
             user.Id,
             user.Name,
             user.IsPlatformAdmin,
-            ToMembershipResponses(user));
+            user.ToMembershipResponses());
     }
 
     public async Task<CurrentUserResponse> GetCurrentUserAsync(int userId)
@@ -79,28 +80,24 @@ internal class AuthService : IAuthService
             user.Email,
             user.IsPlatformAdmin,
             user.AccountStatus,
-            ToMembershipResponses(user));
+            user.ToMembershipResponses());
     }
 
-    private User CreateMemberWithoutEventRoles(RegisterRequest request, string normalizedEmail) => new()
+    private User CreateMemberWithoutEventRoles(RegisterRequest request, string normalizedEmail)
     {
-        Name = request.Name.Trim(),
-        Email = normalizedEmail,
-        PasswordHash = _passwordHasher.Hash(request.Password),
-        IsPlatformAdmin = false,
-        AccountStatus = AccountStatus.Active,
-        CreatedAt = UtcNow()
-    };
+        return new User
+        {
+            Name = request.Name.Trim(),
+            Email = normalizedEmail,
+            PasswordHash = _passwordHasher.Hash(request.Password),
+            IsPlatformAdmin = false,
+            AccountStatus = AccountStatus.Active,
+            CreatedAt = UtcNow()
+        };
+    }
 
-    private DateTime UtcNow() => _timeProvider.GetUtcNow().UtcDateTime;
-
-    private static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
-
-    private static List<EventMembershipResponse> ToMembershipResponses(User user) =>
-        user.EventMemberships
-            .Select(membership => new EventMembershipResponse(
-                membership.EventId,
-                membership.Event.Title,
-                membership.Role))
-            .ToList();
+    private DateTime UtcNow()
+    {
+        return _timeProvider.GetUtcNow().UtcDateTime;
+    }
 }

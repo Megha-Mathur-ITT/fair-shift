@@ -7,7 +7,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthSessionStore } from '../../../core/auth/auth-session.store';
-import { NAV_LINK_BY_ROLE, ROUTE_PATHS } from '../../../core/constants/app.constants';
+import { NAV_LINKS_BY_ROLE, ROUTE_PATHS } from '../../../core/constants/app.constants';
 import { AuthService } from '../../../services/auth.service';
 
 @Component({
@@ -31,7 +31,7 @@ export class AppShellComponent {
   private readonly router = inject(Router);
 
   readonly userName = computed(() => this.sessionStore.session()?.name ?? '');
-  readonly navLinks = computed(() => this.sessionStore.roles().map(role => NAV_LINK_BY_ROLE[role]));
+  readonly navLinks = computed(() => this.sessionStore.roles().flatMap(role => NAV_LINKS_BY_ROLE[role]));
 
   logout(): void {
     this.authService.logout();

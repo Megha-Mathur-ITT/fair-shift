@@ -1,0 +1,67 @@
+<app-page-header title="Skills" subtitle="Skills catalog used by shifts and volunteer profiles" />
+
+<div class="admin-toolbar">
+  <mat-slide-toggle [checked]="showRetired()" (change)="changeShowRetired($event.checked)">
+    Show retired skills
+  </mat-slide-toggle>
+  <span class="admin-toolbar__spacer"></span>
+  <button mat-flat-button type="button" (click)="addSkill()">
+    <mat-icon>add</mat-icon>
+    Add skill
+  </button>
+</div>
+
+<mat-card appearance="outlined" class="admin-table-card">
+  @if (isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (!isLoading() && skills().length === 0) {
+    <app-empty-state icon="workspace_premium" title="No skills yet" message="Add the first skill to the catalog." />
+  } @else {
+    <table mat-table [dataSource]="skills()" class="admin-table">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <td mat-cell *matCellDef="let skill">{{ skill.name }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="code">
+        <th mat-header-cell *matHeaderCellDef>Code</th>
+        <td mat-cell *matCellDef="let skill" class="muted">{{ skill.code }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let skill">
+          <span
+            class="status-pill"
+            [class.status-pill--active]="skill.isActive"
+            [class.status-pill--inactive]="!skill.isActive"
+          >
+            {{ skill.isActive ? 'Active' : 'Retired' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let skill" class="actions-cell">
+          <button mat-icon-button type="button" matTooltip="Rename" (click)="renameSkill(skill)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            [matTooltip]="skill.isActive ? 'Hide from new shifts and profiles. Existing shifts keep it.' : ''"
+            (click)="toggleRetired(skill)"
+          >
+            {{ skill.isActive ? 'Retire' : 'Restore' }}
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+  }
+</mat-card>

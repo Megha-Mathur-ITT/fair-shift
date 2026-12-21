@@ -35,10 +35,11 @@ public static class AuthenticationExtensions
                 };
             });
 
+        services.AddScoped<IAuthorizationHandler, ActivePlatformAdminHandler>();
         services.AddScoped<IAuthorizationHandler, EventCoordinatorHandler>();
         services.AddAuthorizationBuilder()
             .AddPolicy(AuthorizationPolicies.PlatformAdmin, policy =>
-                policy.RequireClaim(FairShiftClaimTypes.IsPlatformAdmin, "true"))
+                policy.AddRequirements(new ActivePlatformAdminRequirement()))
             .AddPolicy(AuthorizationPolicies.EventCoordinator, policy =>
                 policy.AddRequirements(new EventCoordinatorRequirement()));
 

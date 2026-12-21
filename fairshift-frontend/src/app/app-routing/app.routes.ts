@@ -9,6 +9,37 @@ import { roleGuard } from '../core/guards/role.guard';
 import { AppRole } from '../core/models/auth.models';
 import { AppShellComponent } from '../shared/layout/app-shell/app-shell.component';
 
+const adminRoutes: Routes = [
+  {
+    path: '',
+    title: 'Admin | FairShift',
+    loadComponent: () => import('../views/admin/admin-dashboard/admin-dashboard.component')
+      .then(m => m.AdminDashboardComponent)
+  },
+  {
+    path: ROUTE_SEGMENTS.users,
+    title: 'Users | FairShift',
+    loadComponent: () => import('../views/admin/users/users.component').then(m => m.UsersComponent)
+  },
+  {
+    path: ROUTE_SEGMENTS.skills,
+    title: 'Skills | FairShift',
+    loadComponent: () => import('../views/admin/skills/skills.component').then(m => m.SkillsComponent)
+  },
+  {
+    path: ROUTE_SEGMENTS.ruleSettings,
+    title: 'Rule settings | FairShift',
+    loadComponent: () => import('../views/admin/rule-settings/rule-settings.component')
+      .then(m => m.RuleSettingsComponent)
+  },
+  {
+    path: ROUTE_SEGMENTS.reactivationRequests,
+    title: 'Reactivation requests | FairShift',
+    loadComponent: () => import('../views/admin/reactivation-requests/reactivation-requests.component')
+      .then(m => m.ReactivationRequestsComponent)
+  }
+];
+
 export const routes: Routes = [
   {
     path: ROUTE_SEGMENTS.login,
@@ -23,6 +54,13 @@ export const routes: Routes = [
     loadComponent: () => import('../views/auth/register/register.component').then(m => m.RegisterComponent)
   },
   {
+    path: ROUTE_SEGMENTS.reactivationRequest,
+    canActivate: [guestGuard],
+    title: 'Request reactivation | FairShift',
+    loadComponent: () => import('../views/auth/reactivation-request/reactivation-request.component')
+      .then(m => m.ReactivationRequestComponent)
+  },
+  {
     path: '',
     component: AppShellComponent,
     canActivate: [authGuard],
@@ -31,9 +69,7 @@ export const routes: Routes = [
         path: ROUTE_SEGMENTS.admin,
         canActivate: [roleGuard],
         data: requiredRole('admin'),
-        title: 'Admin | FairShift',
-        loadComponent: () => import('../views/admin/admin-dashboard/admin-dashboard.component')
-          .then(m => m.AdminDashboardComponent)
+        children: adminRoutes
       },
       {
         path: ROUTE_SEGMENTS.coordinator,

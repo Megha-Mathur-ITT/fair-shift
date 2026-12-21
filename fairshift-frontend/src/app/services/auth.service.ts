@@ -10,6 +10,7 @@ import {
   RegisterRequest,
   RegisterResponse
 } from '../core/models/auth.models';
+import { ReactivationSubmittedResponse, SubmitReactivationRequest } from '../core/models/reactivation.models';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -26,6 +27,10 @@ export class AuthService {
 
   register(request: RegisterRequest): Observable<RegisterResponse> {
     return this.http.post<RegisterResponse>(`${this.authUrl}/register`, request);
+  }
+
+  submitReactivationRequest(request: SubmitReactivationRequest): Observable<ReactivationSubmittedResponse> {
+    return this.http.post<ReactivationSubmittedResponse>(`${this.authUrl}/reactivation-requests`, request);
   }
 
   getCurrentUser(): Observable<CurrentUser> {
