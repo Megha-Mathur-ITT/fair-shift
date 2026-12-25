@@ -34,6 +34,15 @@ internal class UserRepository : IUserRepository
         return UsersWithMemberships().FirstOrDefaultAsync(user => user.Id == userId);
     }
 
+    public Task<User?> FindWithSkillsAndAvailabilityAsync(int userId)
+    {
+        return _dbContext.Users
+            .Include(user => user.UserSkills)
+            .Include(user => user.AvailabilityWindows)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(user => user.Id == userId);
+    }
+
     public Task<List<User>> GetWithMembershipsAsync(AccountStatus? accountStatus = null)
     {
         return UsersWithMemberships()

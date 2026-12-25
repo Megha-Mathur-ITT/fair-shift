@@ -1,0 +1,27 @@
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <form id="profile-details-form" [formGroup]="detailsForm" (ngSubmit)="save()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>Name</mat-label>
+        <input matInput formControlName="name" autocomplete="name" />
+        <mat-error>Name must be 2 to 120 characters.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput [value]="email()" disabled />
+        <mat-hint>Your email is your login and cannot be changed.</mat-hint>
+      </mat-form-field>
+    </form>
+  </mat-card-content>
+  <mat-card-actions align="end">
+    <button
+      mat-flat-button
+      type="submit"
+      form="profile-details-form"
+      [disabled]="detailsForm.pristine || isSaving()"
+    >
+      Save name
+    </button>
+  </mat-card-actions>
+</mat-card>

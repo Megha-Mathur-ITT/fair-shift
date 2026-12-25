@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -11,6 +11,7 @@ import { apiErrorMessage } from '../../../../core/http/api-error-message';
 import { EventDetails } from '../../../../core/models/event.models';
 import { SaveShiftRequest, Shift, ShiftUpdateResponse } from '../../../../core/models/shift.models';
 import { Skill } from '../../../../core/models/skill.models';
+import { END_NOT_AFTER_START_ERROR, endAfterStart } from '../../../../core/validation/time-range.validators';
 import { ShiftService } from '../../../../services/shift.service';
 
 const TITLE_MIN_LENGTH = 2;
@@ -42,6 +43,7 @@ export class ShiftDialogComponent {
   readonly shiftToEdit = this.data.shiftToEdit;
   readonly skillOptions = skillOptionsFor(this.data);
   readonly minHeadcount = MIN_HEADCOUNT;
+  readonly endNotAfterStartError = END_NOT_AFTER_START_ERROR;
   readonly isSaving = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
@@ -118,10 +120,4 @@ function timePart(dateTime: string): string {
 
 function wallClock(date: string, time: string): string {
   return `${date}T${time}:00`;
-}
-
-/** "HH:mm" strings compare correctly as text. */
-function endAfterStart(form: AbstractControl): ValidationErrors | null {
-  const { startTime, endTime } = form.value as { startTime: string; endTime: string };
-  return startTime && endTime && endTime <= startTime ? { endNotAfterStart: true } : null;
 }

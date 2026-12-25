@@ -20,7 +20,9 @@ export const ROUTE_SEGMENTS = {
   ruleSettings: 'rule-settings',
   reactivationRequests: 'reactivation-requests',
   eventProposals: 'event-proposals',
-  events: 'events'
+  events: 'events',
+  openShifts: 'open-shifts',
+  profile: 'profile'
 } as const;
 
 export const EVENT_ID_ROUTE_PARAM = 'eventId';
@@ -42,7 +44,9 @@ export const ROUTE_PATHS = {
   adminEventProposals: `/${ROUTE_SEGMENTS.admin}/${ROUTE_SEGMENTS.eventProposals}`,
   coordinator: `/${ROUTE_SEGMENTS.coordinator}`,
   coordinatorEvents: `/${ROUTE_SEGMENTS.coordinator}/${ROUTE_SEGMENTS.events}`,
-  volunteer: `/${ROUTE_SEGMENTS.volunteer}`
+  volunteer: `/${ROUTE_SEGMENTS.volunteer}`,
+  volunteerOpenShifts: `/${ROUTE_SEGMENTS.volunteer}/${ROUTE_SEGMENTS.openShifts}`,
+  volunteerProfile: `/${ROUTE_SEGMENTS.volunteer}/${ROUTE_SEGMENTS.profile}`
 } as const;
 
 export const HOME_PATH_BY_ROLE: Record<AppRole, string> = {
@@ -78,7 +82,11 @@ export const NAV_LINKS_BY_ROLE: Record<AppRole, readonly NavLink[]> = {
     { label: 'Coordinator', icon: 'dashboard', path: HOME_PATH_BY_ROLE.coordinator, exact: true },
     { label: 'Events', icon: 'event_note', path: ROUTE_PATHS.coordinatorEvents }
   ],
-  volunteer: [{ label: 'Volunteer', icon: 'volunteer_activism', path: HOME_PATH_BY_ROLE.volunteer }]
+  volunteer: [
+    { label: 'Volunteer', icon: 'volunteer_activism', path: HOME_PATH_BY_ROLE.volunteer, exact: true },
+    { label: 'Open shifts', icon: 'event_available', path: ROUTE_PATHS.volunteerOpenShifts },
+    { label: 'My profile', icon: 'person', path: ROUTE_PATHS.volunteerProfile }
+  ]
 };
 
 export const ROLE_PRIORITY: readonly AppRole[] = ['admin', 'coordinator', 'volunteer'];

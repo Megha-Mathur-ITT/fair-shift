@@ -27,6 +27,7 @@ public static class DependencyInjection
         services.AddScoped<IEventProposalRepository, EventProposalRepository>();
         services.AddScoped<IEventJoinRequestRepository, EventJoinRequestRepository>();
         services.AddScoped<IUserSkillRepository, UserSkillRepository>();
+        services.AddScoped<IAvailabilityWindowRepository, AvailabilityWindowRepository>();
 
         return services;
     }

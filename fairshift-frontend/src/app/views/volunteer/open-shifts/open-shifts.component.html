@@ -1,0 +1,50 @@
+<app-page-header
+  title="Open shifts"
+  subtitle="Shifts you can take: they match your skills and weekly availability and fit around your other shifts."
+/>
+
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (openShifts().length === 0) {
+  <app-empty-state
+    icon="event_busy"
+    title="No open shifts for you right now"
+    message="Only shifts that match your skills and weekly availability are listed. Adding either can open up more."
+  >
+    <a mat-stroked-button [routerLink]="profilePath">Update my profile</a>
+  </app-empty-state>
+} @else {
+  <mat-card appearance="outlined" class="table-card">
+    <table mat-table [dataSource]="openShifts()" class="data-table">
+      <ng-container matColumnDef="event">
+        <th mat-header-cell *matHeaderCellDef>Event</th>
+        <td mat-cell *matCellDef="let shift" class="muted">{{ shift.eventTitle }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="title">
+        <th mat-header-cell *matHeaderCellDef>Shift</th>
+        <td mat-cell *matCellDef="let shift">{{ shift.title }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="when">
+        <th mat-header-cell *matHeaderCellDef>When</th>
+        <td mat-cell *matCellDef="let shift">
+          {{ shift.startTime | date: 'EEE d MMM, HH:mm' }}–{{ shift.endTime | date: 'HH:mm' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="skill">
+        <th mat-header-cell *matHeaderCellDef>Required skill</th>
+        <td mat-cell *matCellDef="let shift" class="muted">{{ shift.requiredSkillName ?? 'Any skill' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="openPlaces">
+        <th mat-header-cell *matHeaderCellDef>Open places</th>
+        <td mat-cell *matCellDef="let shift">{{ shift.openPlaces }} of {{ shift.headcount }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </mat-card>
+}

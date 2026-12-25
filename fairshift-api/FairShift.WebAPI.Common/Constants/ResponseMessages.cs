@@ -31,8 +31,19 @@ public static class ResponseMessages
     public const string SkillNotSelectable = "Skill {0} is retired and can no longer be added to a profile.";
 
     public const string ConflictOverCapacity = "{0} volunteers are assigned but the headcount is now {1}.";
-    public const string ConflictMissingSkill = "{0} does not have the required skill {1}.";
-    public const string ConflictOverlap = "{0} is also assigned to {1} ({2:dd MMM HH:mm}-{3:HH:mm}).";
+    public const string ConflictForVolunteer = "{0}: {1}";
+
+    public const string RuleOverlap = "Already on {0} until {1:HH:mm} ({1:dd MMM}).";
+    public const string RuleMaxHoursPerDay =
+        "Would work {0:0.##} hours on {1:dd MMM}: {2:0.##} hours already assigned and the daily limit is {3} hours.";
+    public const string RuleMinRestGap =
+        "Only {0} minutes of rest next to {1}; the minimum break is {2} minutes, so {3} more minutes are needed.";
+    public const string RuleMissingSkill = "Does not have the required skill {0}.";
+    public const string RuleShiftFull = "The shift is full: {0} of {1} places are taken.";
+    public const string RuleOutsideAvailability = "The shift ({0:ddd HH:mm}-{1:HH:mm}) is outside the stated availability.";
+
+    public const string AvailabilityEndsBeforeStart = "Availability on {0} must end after it starts.";
+    public const string AvailabilityWindowsOverlap = "Availability windows on {0} overlap. Combine them into one window.";
 
     public const string SkillNotFound = "Skill {0} was not found.";
     public const string SkillCodeAlreadyExists = "A skill with code '{0}' already exists.";

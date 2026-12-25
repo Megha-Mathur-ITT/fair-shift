@@ -10,6 +10,8 @@ public interface IShiftRepository
     /// <summary>Includes event, required skill and assignments.</summary>
     Task<Shift?> FindByIdAsync(int shiftId);
 
+    Task<List<Shift>> GetUpcomingInVolunteeredEventsAsync(int userId, DateTime startsAfter);
+
     Task<int?> FindEventIdAsync(int shiftId);
     void Add(Shift shift);
     Task SaveChangesAsync();

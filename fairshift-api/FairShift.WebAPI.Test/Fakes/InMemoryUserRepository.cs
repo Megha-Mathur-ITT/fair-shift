@@ -24,6 +24,9 @@ internal class InMemoryUserRepository : IUserRepository
     public Task<User?> FindWithMembershipsByIdAsync(int userId) =>
         Task.FromResult(SavedUsers.FirstOrDefault(user => user.Id == userId));
 
+    public Task<User?> FindWithSkillsAndAvailabilityAsync(int userId) =>
+        Task.FromResult(SavedUsers.FirstOrDefault(user => user.Id == userId));
+
     public Task<List<User>> GetWithMembershipsAsync(AccountStatus? accountStatus = null) =>
         Task.FromResult(SavedUsers
             .Where(user => accountStatus == null || user.AccountStatus == accountStatus)

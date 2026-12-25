@@ -1,4 +1,5 @@
 using FairShift.WebAPI.Repository.Entities;
+using FairShift.WebAPI.Repository.Enums;
 using FairShift.WebAPI.Repository.Repository;
 
 namespace FairShift.WebAPI.Test.Fakes;
@@ -21,6 +22,15 @@ internal class InMemoryShiftRepository : IShiftRepository
 
     public Task<Shift?> FindByIdAsync(int shiftId) =>
         Task.FromResult(SavedShifts.FirstOrDefault(shift => shift.Id == shiftId));
+
+    public Task<List<Shift>> GetUpcomingInVolunteeredEventsAsync(int userId, DateTime startsAfter) =>
+        Task.FromResult(SavedShifts
+            .Where(shift => !shift.IsCancelled
+                && shift.StartTime > startsAfter
+                && shift.Event.Status != EventStatus.Closed
+                && shift.Event.Members.Any(member => member.UserId == userId && member.Role == EventRole.Volunteer))
+            .OrderBy(shift => shift.StartTime)
+            .ToList());
 
     public Task<int?> FindEventIdAsync(int shiftId) =>
         Task.FromResult(SavedShifts.FirstOrDefault(shift => shift.Id == shiftId)?.EventId);

@@ -2,11 +2,13 @@ using FairShift.WebAPI.Service.Services.Auth;
 using FairShift.WebAPI.Service.Services.Events;
 using FairShift.WebAPI.Service.Services.Onboarding;
 using FairShift.WebAPI.Service.Services.Reactivation;
+using FairShift.WebAPI.Service.Services.Rules;
 using FairShift.WebAPI.Service.Services.RuleSettings;
 using FairShift.WebAPI.Service.Services.Security;
 using FairShift.WebAPI.Service.Services.Shifts;
 using FairShift.WebAPI.Service.Services.Skills;
 using FairShift.WebAPI.Service.Services.Users;
+using FairShift.WebAPI.Service.Services.Volunteers;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FairShift.WebAPI.Service;
@@ -31,7 +33,23 @@ public static class DependencyInjection
         services.AddScoped<IUserSkillService, UserSkillService>();
         services.AddScoped<IEventProposalService, EventProposalService>();
         services.AddScoped<IEventJoinRequestService, EventJoinRequestService>();
+        services.AddScoped<IProfileService, ProfileService>();
+        services.AddScoped<IAvailabilityService, AvailabilityService>();
+        services.AddScoped<IOpenShiftService, OpenShiftService>();
+        services.AddAssignmentRules();
 
         return services;
+    }
+
+    private static void AddAssignmentRules(this IServiceCollection services)
+    {
+        services.AddSingleton<IShiftRule, NoOverlapRule>();
+        services.AddSingleton<IShiftRule, MaxHoursPerDayRule>();
+        services.AddSingleton<IShiftRule, MinRestGapRule>();
+        services.AddSingleton<IShiftRule, RequiredSkillRule>();
+        services.AddSingleton<IShiftRule, ShiftCapacityRule>();
+        services.AddSingleton<IShiftRule, AvailabilityRule>();
+        services.AddSingleton<IRuleEngine, RuleEngine>();
+        services.AddScoped<IProposedAssignmentBuilder, ProposedAssignmentBuilder>();
     }
 }
