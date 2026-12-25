@@ -4,6 +4,8 @@ using FairShift.WebAPI.Repository.Entities;
 using FairShift.WebAPI.Repository.Enums;
 using FairShift.WebAPI.Repository.Models.RequestModels;
 using FairShift.WebAPI.Service.Services.Events;
+using FairShift.WebAPI.Service.Services.Rules;
+using FairShift.WebAPI.Service.Services.RuleSettings;
 using FairShift.WebAPI.Service.Services.Shifts;
 using FairShift.WebAPI.Test.Fakes;
 
@@ -22,6 +24,7 @@ public class ShiftServiceTests
     private readonly InMemoryEventRepository _eventRepository = new();
     private readonly InMemoryShiftRepository _shiftRepository;
     private readonly InMemorySkillRepository _skillRepository = new();
+    private readonly InMemoryUserRepository _userRepository = new();
 
     public ShiftServiceTests()
     {
@@ -120,7 +123,7 @@ public class ShiftServiceTests
     {
         var priya = Volunteer(13, "Priya Nair", FirstAidSkillId);
         var firstAid = SavedShift(1, "First-aid Desk", 9, 13, FirstAidSkillId);
-        var hospitality = SavedShift(2, "Hospitality Desk", 14, 18, skillId: null);
+        var hospitality = SavedShift(2, "Hospitality Desk", 14, 16, skillId: null);
         Assign(priya, firstAid);
         Assign(priya, hospitality);
         var request = RequestFor(firstAid);
@@ -159,9 +162,26 @@ public class ShiftServiceTests
 
         var response = await ServiceAt(FixedTimeProvider.DefaultNow).UpdateShiftAsync(firstAid.Id, request);
 
+        var missingSkill = string.Format(ResponseMessages.RuleMissingSkill, "Registration");
         Assert.Equal(
-            [string.Format(ResponseMessages.ConflictMissingSkill, "Priya Nair", "Registration")],
+            [string.Format(ResponseMessages.ConflictForVolunteer, "Priya Nair", missingSkill)],
             response.AssignmentConflicts);
+    }
+
+    [Fact]
+    public async Task S21_MovingShiftOutsideVolunteerAvailability_IsFlagged()
+    {
+        var firstAid = SavedShift(1, "First-aid Desk", 9, 13, FirstAidSkillId);
+        Assign(Volunteer(13, "Priya Nair", FirstAidSkillId), firstAid);
+        var request = RequestFor(firstAid);
+        request.StartTime = TechFestDayOne.AddHours(19);
+        request.EndTime = TechFestDayOne.AddHours(22);
+
+        var response = await ServiceAt(FixedTimeProvider.DefaultNow).UpdateShiftAsync(firstAid.Id, request);
+
+        var conflict = Assert.Single(response.AssignmentConflicts);
+        Assert.StartsWith("Priya Nair: The shift", conflict);
+        Assert.Contains("outside the stated availability", conflict);
     }
 
     [Fact]
@@ -238,11 +258,16 @@ public class ShiftServiceTests
     private ShiftService ServiceAt(DateTimeOffset now)
     {
         var timeProvider = new FixedTimeProvider(now);
+        var assignmentRepository = new InMemoryAssignmentRepository(_shiftRepository);
+        var proposedAssignmentBuilder = new ProposedAssignmentBuilder(
+            _userRepository,
+            assignmentRepository,
+            new RuleSettingsService(new InMemoryRuleSettingRepository(), timeProvider));
         return new ShiftService(
             _shiftRepository,
             _skillRepository,
             new EventLifecycle(_eventRepository, timeProvider),
-            new AssignmentConflictFinder(new InMemoryAssignmentRepository(_shiftRepository)),
+            new AssignmentConflictFinder(assignmentRepository, proposedAssignmentBuilder, AssignmentRules.CreateEngine()),
             timeProvider);
     }
 
@@ -264,10 +289,18 @@ public class ShiftServiceTests
         return shift;
     }
 
-    private static User Volunteer(int id, string name, int skillId)
+    private User Volunteer(int id, string name, int skillId)
     {
         var volunteer = new User { Id = id, Name = name };
         volunteer.UserSkills.Add(new UserSkill { UserId = id, SkillId = skillId });
+        volunteer.AvailabilityWindows.Add(new AvailabilityWindow
+        {
+            UserId = id,
+            DayOfWeek = TechFestDayOne.DayOfWeek,
+            StartTime = new TimeOnly(8, 0),
+            EndTime = new TimeOnly(18, 0)
+        });
+        _userRepository.SavedUsers.Add(volunteer);
         return volunteer;
     }
 

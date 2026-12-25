@@ -1,31 +1,29 @@
 using FairShift.WebAPI.Common.Constants;
 using FairShift.WebAPI.Repository.Entities;
 using FairShift.WebAPI.Repository.Repository;
+using FairShift.WebAPI.Service.Services.Rules;
 
 namespace FairShift.WebAPI.Service.Services.Shifts;
 
-// TODO: delegate to the RuleEngine once it exists so all six assignment rules are re-checked.
 internal class AssignmentConflictFinder : IAssignmentConflictFinder
 {
     private readonly IAssignmentRepository _assignmentRepository;
+    private readonly IProposedAssignmentBuilder _proposedAssignmentBuilder;
+    private readonly IRuleEngine _ruleEngine;
 
-    public AssignmentConflictFinder(IAssignmentRepository assignmentRepository)
+    public AssignmentConflictFinder(
+        IAssignmentRepository assignmentRepository,
+        IProposedAssignmentBuilder proposedAssignmentBuilder,
+        IRuleEngine ruleEngine)
     {
         _assignmentRepository = assignmentRepository;
+        _proposedAssignmentBuilder = proposedAssignmentBuilder;
+        _ruleEngine = ruleEngine;
     }
 
     public async Task<IReadOnlyList<string>> FindConflictsAsync(Shift shift)
     {
         var assignments = await _assignmentRepository.GetActiveForShiftAsync(shift.Id);
-        if (assignments.Count == 0)
-        {
-            return [];
-        }
-
-        var volunteerIds = assignments.Select(assignment => assignment.VolunteerId).ToList();
-        var otherAssignments = (await _assignmentRepository.GetActiveForVolunteersAsync(volunteerIds))
-            .Where(other => other.ShiftId != shift.Id)
-            .ToList();
 
         var conflicts = new List<string>();
         if (assignments.Count > shift.Headcount)
@@ -34,35 +32,16 @@ internal class AssignmentConflictFinder : IAssignmentConflictFinder
         }
         foreach (var volunteer in assignments.Select(assignment => assignment.Volunteer))
         {
-            conflicts.AddRange(FindMissingSkill(shift, volunteer));
-            conflicts.AddRange(FindOverlaps(shift, volunteer, otherAssignments));
+            conflicts.AddRange(await FindVolunteerConflictsAsync(shift, volunteer));
         }
         return conflicts;
     }
 
-    private static IEnumerable<string> FindMissingSkill(Shift shift, User volunteer)
+    private async Task<IEnumerable<string>> FindVolunteerConflictsAsync(Shift shift, User volunteer)
     {
-        if (shift.RequiredSkill is null || volunteer.UserSkills.Any(skill => skill.SkillId == shift.RequiredSkill.Id))
-        {
-            return [];
-        }
-        return [string.Format(ResponseMessages.ConflictMissingSkill, volunteer.Name, shift.RequiredSkill.Name)];
-    }
-
-    private static IEnumerable<string> FindOverlaps(Shift shift, User volunteer, List<Assignment> otherAssignments)
-    {
-        return otherAssignments
-            .Where(other => other.VolunteerId == volunteer.Id && Overlaps(shift, other.Shift))
-            .Select(other => string.Format(
-                ResponseMessages.ConflictOverlap,
-                volunteer.Name,
-                other.Shift.Title,
-                other.Shift.StartTime,
-                other.Shift.EndTime));
-    }
-
-    private static bool Overlaps(Shift shift, Shift otherShift)
-    {
-        return shift.StartTime < otherShift.EndTime && otherShift.StartTime < shift.EndTime;
+        var proposal = (await _proposedAssignmentBuilder.BuildForVolunteerAsync(volunteer.Id, [shift])).Single();
+        return _ruleEngine.FindAllFailures(proposal)
+            .Where(failure => failure.RuleCode != RuleCodes.ShiftCapacity)
+            .Select(failure => string.Format(ResponseMessages.ConflictForVolunteer, volunteer.Name, failure.Reason));
     }
 }

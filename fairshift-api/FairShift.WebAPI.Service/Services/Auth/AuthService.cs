@@ -74,13 +74,7 @@ internal class AuthService : IAuthService
         var user = await _userRepository.FindWithMembershipsByIdAsync(userId)
             ?? throw new NotFoundException(string.Format(ResponseMessages.UserNotFound, userId));
 
-        return new CurrentUserResponse(
-            user.Id,
-            user.Name,
-            user.Email,
-            user.IsPlatformAdmin,
-            user.AccountStatus,
-            user.ToMembershipResponses());
+        return user.ToCurrentUserResponse();
     }
 
     private User CreateMemberWithoutEventRoles(RegisterRequest request, string normalizedEmail)

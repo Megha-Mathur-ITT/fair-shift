@@ -17,6 +17,17 @@ internal static class UserMappings
             .ToList();
     }
 
+    public static CurrentUserResponse ToCurrentUserResponse(this User user)
+    {
+        return new CurrentUserResponse(
+            user.Id,
+            user.Name,
+            user.Email,
+            user.IsPlatformAdmin,
+            user.AccountStatus,
+            user.ToMembershipResponses());
+    }
+
     public static UserSummaryResponse ToSummaryResponse(this User user)
     {
         return new UserSummaryResponse(

@@ -67,6 +67,27 @@ const coordinatorRoutes: Routes = [
   }
 ];
 
+const volunteerRoutes: Routes = [
+  {
+    path: '',
+    title: 'Volunteer | FairShift',
+    loadComponent: () => import('../views/volunteer/volunteer-dashboard/volunteer-dashboard.component')
+      .then(m => m.VolunteerDashboardComponent)
+  },
+  {
+    path: ROUTE_SEGMENTS.openShifts,
+    title: 'Open shifts | FairShift',
+    loadComponent: () => import('../views/volunteer/open-shifts/open-shifts.component')
+      .then(m => m.OpenShiftsComponent)
+  },
+  {
+    path: ROUTE_SEGMENTS.profile,
+    title: 'My profile | FairShift',
+    loadComponent: () => import('../views/volunteer/volunteer-profile/volunteer-profile.component')
+      .then(m => m.VolunteerProfileComponent)
+  }
+];
+
 const getInvolvedRoutes: Routes = [
   {
     path: '',
@@ -138,9 +159,7 @@ export const routes: Routes = [
         path: ROUTE_SEGMENTS.volunteer,
         canActivate: [roleGuard],
         data: requiredRole('volunteer'),
-        title: 'Volunteer | FairShift',
-        loadComponent: () => import('../views/volunteer/volunteer-dashboard/volunteer-dashboard.component')
-          .then(m => m.VolunteerDashboardComponent)
+        children: volunteerRoutes
       },
       {
         path: ROUTE_SEGMENTS.welcome,

@@ -1,6 +1,9 @@
 <app-page-header title="Volunteer dashboard" [subtitle]="'Volunteering at: ' + volunteeredEvents" />
 <app-empty-state
   icon="volunteer_activism"
-  title="Nothing here yet"
-  message="Your shifts, open shifts and profile will appear here."
-/>
+  title="Your shifts will appear here"
+  message="Keep your skills and weekly availability up to date, then browse the shifts you can take."
+>
+  <a mat-stroked-button [routerLink]="paths.volunteerProfile">My profile</a>
+  <a mat-flat-button [routerLink]="paths.volunteerOpenShifts">Open shifts</a>
+</app-empty-state>

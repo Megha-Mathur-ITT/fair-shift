@@ -19,6 +19,7 @@ public static class ErrorCodes
     public const string ShiftAlreadyStarted = "SHIFT_ALREADY_STARTED";
     public const string SkillRetired = "SKILL_RETIRED";
     public const string SkillAlreadyExists = "SKILL_ALREADY_EXISTS";
+    public const string AvailabilityInvalid = "AVAILABILITY_INVALID";
     public const string AccountAlreadyActive = "ACCOUNT_ALREADY_ACTIVE";
     public const string ReactivationAlreadyPending = "REACTIVATION_ALREADY_PENDING";
     public const string ReactivationAlreadyReviewed = "REACTIVATION_ALREADY_REVIEWED";

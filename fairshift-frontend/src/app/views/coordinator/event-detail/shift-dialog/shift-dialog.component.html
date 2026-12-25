@@ -37,7 +37,7 @@
         <mat-error>End time is required.</mat-error>
       </mat-form-field>
     </div>
-    @if (shiftForm.hasError('endNotAfterStart')) {
+    @if (shiftForm.hasError(endNotAfterStartError)) {
       <p class="dialog-error" role="alert">The shift must end after it starts, on the same day.</p>
     }
 
