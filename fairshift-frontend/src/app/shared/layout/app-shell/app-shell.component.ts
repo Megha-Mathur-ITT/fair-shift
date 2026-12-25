@@ -9,6 +9,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { AuthSessionStore } from '../../../core/auth/auth-session.store';
 import { GET_INVOLVED_LINKS, NAV_LINKS_BY_ROLE, ROUTE_PATHS } from '../../../core/constants/app.constants';
 import { AuthService } from '../../../services/auth.service';
+import { NotificationBellComponent } from '../notification-bell/notification-bell.component';
 
 @Component({
   selector: 'app-shell',
@@ -20,7 +21,8 @@ import { AuthService } from '../../../services/auth.service';
     MatIconModule,
     MatListModule,
     MatSidenavModule,
-    MatToolbarModule
+    MatToolbarModule,
+    NotificationBellComponent
   ],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss'

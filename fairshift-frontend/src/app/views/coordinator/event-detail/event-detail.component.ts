@@ -12,7 +12,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { filter, finalize, switchMap } from 'rxjs';
 
-import { EVENT_ID_ROUTE_PARAM, ROUTE_PATHS } from '../../../core/constants/app.constants';
+import { EVENT_ID_ROUTE_PARAM, ROUTE_PATHS, shiftDetailPath } from '../../../core/constants/app.constants';
 import {
   EVENT_STATUS_LABELS,
   MATCHING_STRATEGIES,
@@ -160,6 +160,10 @@ export class EventDetailComponent {
 
   assignedCount(shift: Shift): number {
     return shift.confirmedCount + shift.pendingCount;
+  }
+
+  shiftPath(shiftId: number): string {
+    return shiftDetailPath(shiftId);
   }
 
   private openShiftDialog(event: EventDetails, shiftToEdit: Shift | null): void {

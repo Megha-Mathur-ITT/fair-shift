@@ -31,6 +31,16 @@ internal class AssignmentRepository : IAssignmentRepository
             .ToListAsync();
     }
 
+    public void Add(Assignment assignment)
+    {
+        _dbContext.Assignments.Add(assignment);
+    }
+
+    public Task SaveChangesAsync()
+    {
+        return _dbContext.SaveChangesAsync();
+    }
+
     private IQueryable<Assignment> ActiveAssignments()
     {
         return _dbContext.Assignments.Where(assignment =>

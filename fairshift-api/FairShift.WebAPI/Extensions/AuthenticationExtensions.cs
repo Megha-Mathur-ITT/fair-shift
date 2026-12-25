@@ -38,6 +38,7 @@ public static class AuthenticationExtensions
         services.AddScoped<EventRouteResolver>();
         services.AddScoped<IAuthorizationHandler, ActivePlatformAdminHandler>();
         services.AddScoped<IAuthorizationHandler, EventCoordinatorHandler>();
+        services.AddScoped<IAuthorizationHandler, EventVolunteerHandler>();
         services.AddScoped<IAuthorizationHandler, EventViewerHandler>();
         services.AddScoped<IAuthorizationHandler, EventCreatorHandler>();
         services.AddAuthorizationBuilder()
@@ -45,6 +46,8 @@ public static class AuthenticationExtensions
                 policy.AddRequirements(new ActivePlatformAdminHandler.Requirement()))
             .AddPolicy(AuthorizationPolicies.EventCoordinator, policy =>
                 policy.AddRequirements(new EventCoordinatorHandler.Requirement()))
+            .AddPolicy(AuthorizationPolicies.EventVolunteer, policy =>
+                policy.AddRequirements(new EventVolunteerHandler.Requirement()))
             .AddPolicy(AuthorizationPolicies.EventViewer, policy =>
                 policy.AddRequirements(new EventViewerHandler.Requirement()))
             .AddPolicy(AuthorizationPolicies.EventCreator, policy =>

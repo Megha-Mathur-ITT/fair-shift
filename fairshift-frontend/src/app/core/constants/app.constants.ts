@@ -21,11 +21,13 @@ export const ROUTE_SEGMENTS = {
   reactivationRequests: 'reactivation-requests',
   eventProposals: 'event-proposals',
   events: 'events',
+  shifts: 'shifts',
   openShifts: 'open-shifts',
   profile: 'profile'
 } as const;
 
 export const EVENT_ID_ROUTE_PARAM = 'eventId';
+export const SHIFT_ID_ROUTE_PARAM = 'shiftId';
 
 export const ROUTE_PATHS = {
   login: `/${ROUTE_SEGMENTS.login}`,
@@ -111,6 +113,10 @@ export const API_ERROR_CODES = {
 
 export function eventDetailPath(eventId: number): string {
   return `${ROUTE_PATHS.coordinatorEvents}/${eventId}`;
+}
+
+export function shiftDetailPath(shiftId: number): string {
+  return `${ROUTE_PATHS.coordinator}/${ROUTE_SEGMENTS.shifts}/${shiftId}`;
 }
 
 export const ERROR_MESSAGES = {

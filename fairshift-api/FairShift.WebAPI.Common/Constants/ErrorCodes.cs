@@ -27,4 +27,8 @@ public static class ErrorCodes
     public const string JoinRequestAlreadyPending = "JOIN_REQUEST_ALREADY_PENDING";
     public const string AlreadyEventMember = "ALREADY_EVENT_MEMBER";
     public const string RequestAlreadyReviewed = "REQUEST_ALREADY_REVIEWED";
+    public const string AssignmentRulesFailed = "ASSIGNMENT_RULES_FAILED";
+    public const string NotEventVolunteer = "NOT_EVENT_VOLUNTEER";
+    public const string VolunteerInactive = "VOLUNTEER_INACTIVE";
+    public const string AlreadyAssigned = "ALREADY_ASSIGNED";
 }

@@ -25,7 +25,6 @@ internal readonly record struct EventDateRange(DateOnly FirstDay, DateOnly LastD
         }
     }
 
-    /// <summary>A shift may end exactly at midnight after the last day.</summary>
     public bool Contains(DateTime start, DateTime end)
     {
         return start >= FirstDay.ToDateTime(TimeOnly.MinValue)

@@ -4,7 +4,6 @@ using FairShift.WebAPI.Repository.Repository;
 
 namespace FairShift.WebAPI.Test.Fakes;
 
-/// <summary>Links each saved shift to its event, like EF's Include(shift => shift.Event).</summary>
 internal class InMemoryShiftRepository : IShiftRepository
 {
     private readonly InMemoryEventRepository _eventRepository;

@@ -255,6 +255,32 @@ public class ShiftServiceTests
         Assert.Equal(ErrorCodes.ShiftCancelled, exception.ErrorCode);
     }
 
+    [Fact]
+    public async Task ShiftDetail_ListsOnlyVolunteersHoldingAPlace()
+    {
+        var firstAid = SavedShift(1, "First-aid Desk", 9, 13, FirstAidSkillId);
+        Assign(Volunteer(13, "Priya Nair", FirstAidSkillId), firstAid);
+        Assign(Volunteer(11, "Rahul Sharma", RegistrationSkillId), firstAid);
+        firstAid.Assignments.Last().Status = AssignmentStatus.Removed;
+
+        var detail = await ServiceAt(FixedTimeProvider.DefaultNow).GetShiftAsync(firstAid.Id);
+
+        Assert.Equal("Tech Fest 2027", detail.EventTitle);
+        Assert.Equal("Priya Nair", Assert.Single(detail.Assignments).VolunteerName);
+        Assert.True(detail.AcceptsVolunteerChanges);
+    }
+
+    [Fact]
+    public async Task ShiftDetail_OfAStartedShift_NoLongerAcceptsVolunteerChanges()
+    {
+        var firstAid = SavedShift(1, "First-aid Desk", 9, 13, FirstAidSkillId);
+        var duringTheShift = new DateTimeOffset(TechFestDayOne.AddHours(10), TimeSpan.Zero);
+
+        var detail = await ServiceAt(duringTheShift).GetShiftAsync(firstAid.Id);
+
+        Assert.False(detail.AcceptsVolunteerChanges);
+    }
+
     private ShiftService ServiceAt(DateTimeOffset now)
     {
         var timeProvider = new FixedTimeProvider(now);
@@ -263,10 +289,12 @@ public class ShiftServiceTests
             _userRepository,
             assignmentRepository,
             new RuleSettingsService(new InMemoryRuleSettingRepository(), timeProvider));
+        var eventLifecycle = new EventLifecycle(_eventRepository, timeProvider);
         return new ShiftService(
             _shiftRepository,
             _skillRepository,
-            new EventLifecycle(_eventRepository, timeProvider),
+            eventLifecycle,
+            new ChangeableShiftFinder(_shiftRepository, eventLifecycle),
             new AssignmentConflictFinder(assignmentRepository, proposedAssignmentBuilder, AssignmentRules.CreateEngine()),
             timeProvider);
     }

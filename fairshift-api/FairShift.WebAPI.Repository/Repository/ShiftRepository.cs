@@ -27,6 +27,8 @@ internal class ShiftRepository : IShiftRepository
     {
         return ShiftsWithSkillAndAssignments()
             .Include(shift => shift.Event)
+            .Include(shift => shift.Assignments)
+            .ThenInclude(assignment => assignment.Volunteer)
             .FirstOrDefaultAsync(shift => shift.Id == shiftId);
     }
 

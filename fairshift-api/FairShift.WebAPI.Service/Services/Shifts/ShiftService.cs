@@ -7,6 +7,7 @@ using FairShift.WebAPI.Repository.Models.ResponseModels;
 using FairShift.WebAPI.Repository.Repository;
 using FairShift.WebAPI.Service.Services.Assignments;
 using FairShift.WebAPI.Service.Services.Events;
+using FairShift.WebAPI.Service.Services.Rules;
 
 namespace FairShift.WebAPI.Service.Services.Shifts;
 
@@ -15,6 +16,7 @@ internal class ShiftService : IShiftService
     private readonly IShiftRepository _shiftRepository;
     private readonly ISkillRepository _skillRepository;
     private readonly IEventLifecycle _eventLifecycle;
+    private readonly IChangeableShiftFinder _changeableShiftFinder;
     private readonly IAssignmentConflictFinder _conflictFinder;
     private readonly TimeProvider _timeProvider;
 
@@ -22,12 +24,14 @@ internal class ShiftService : IShiftService
         IShiftRepository shiftRepository,
         ISkillRepository skillRepository,
         IEventLifecycle eventLifecycle,
+        IChangeableShiftFinder changeableShiftFinder,
         IAssignmentConflictFinder conflictFinder,
         TimeProvider timeProvider)
     {
         _shiftRepository = shiftRepository;
         _skillRepository = skillRepository;
         _eventLifecycle = eventLifecycle;
+        _changeableShiftFinder = changeableShiftFinder;
         _conflictFinder = conflictFinder;
         _timeProvider = timeProvider;
     }
@@ -37,6 +41,24 @@ internal class ShiftService : IShiftService
         await _eventLifecycle.GetCurrentAsync(eventId);
         var shifts = await _shiftRepository.GetByEventAsync(eventId);
         return shifts.Select(ShiftMappings.ToResponse).ToList();
+    }
+
+    public async Task<ShiftDetailResponse> GetShiftAsync(int shiftId)
+    {
+        var shift = await _shiftRepository.FindByIdAsync(shiftId)
+            ?? throw new NotFoundException(string.Format(ResponseMessages.ShiftNotFound, shiftId));
+        await _eventLifecycle.RefreshStatusesAsync([shift.Event]);
+
+        var activeAssignments = shift.Assignments
+            .Where(assignment => assignment.Status.HoldsSlot())
+            .OrderBy(assignment => assignment.Volunteer.Name)
+            .Select(assignment => assignment.ToResponse())
+            .ToList();
+        return new ShiftDetailResponse(
+            ShiftMappings.ToResponse(shift),
+            shift.Event.Title,
+            AcceptsVolunteerChanges(shift),
+            activeAssignments);
     }
 
     public async Task<ShiftResponse> CreateShiftAsync(int eventId, SaveShiftRequest request)
@@ -54,7 +76,7 @@ internal class ShiftService : IShiftService
 
     public async Task<ShiftUpdateResponse> UpdateShiftAsync(int shiftId, SaveShiftRequest request)
     {
-        var shift = await GetChangeableShiftAsync(shiftId);
+        var shift = await _changeableShiftFinder.GetChangeableAsync(shiftId);
         ShiftScheduleValidator.EnsureValid(request, shift.Event);
 
         await ApplyDetailsAsync(shift, request);
@@ -67,7 +89,7 @@ internal class ShiftService : IShiftService
 
     public async Task CancelShiftAsync(int shiftId)
     {
-        var shift = await GetChangeableShiftAsync(shiftId);
+        var shift = await _changeableShiftFinder.GetChangeableAsync(shiftId);
         EnsureNotStarted(shift);
 
         var now = UtcNow();
@@ -81,28 +103,23 @@ internal class ShiftService : IShiftService
         await _shiftRepository.SaveChangesAsync();
     }
 
-    private async Task<Shift> GetChangeableShiftAsync(int shiftId)
+    private bool AcceptsVolunteerChanges(Shift shift)
     {
-        var shift = await _shiftRepository.FindByIdAsync(shiftId)
-            ?? throw new NotFoundException(string.Format(ResponseMessages.ShiftNotFound, shiftId));
-
-        await _eventLifecycle.RefreshStatusesAsync([shift.Event]);
-        _eventLifecycle.EnsureAcceptsChanges(shift.Event);
-        if (shift.IsCancelled)
-        {
-            throw new ConflictException(
-                string.Format(ResponseMessages.ShiftCancelled, shift.Title), ErrorCodes.ShiftCancelled);
-        }
-        return shift;
+        return _eventLifecycle.AcceptsChanges(shift.Event) && !shift.IsCancelled && !HasStarted(shift);
     }
 
     private void EnsureNotStarted(Shift shift)
     {
-        if (shift.StartTime <= _timeProvider.GetLocalNow().DateTime)
+        if (HasStarted(shift))
         {
             throw new ConflictException(
                 string.Format(ResponseMessages.ShiftAlreadyStarted, shift.Title), ErrorCodes.ShiftAlreadyStarted);
         }
+    }
+
+    private bool HasStarted(Shift shift)
+    {
+        return shift.HasStartedBy(_timeProvider.GetLocalNow().DateTime);
     }
 
     private async Task ApplyDetailsAsync(Shift shift, SaveShiftRequest request)
@@ -115,7 +132,6 @@ internal class ShiftService : IShiftService
         shift.Headcount = request.Headcount!.Value;
     }
 
-    /// <summary>A retired skill may stay on a shift that already has it, but cannot be newly chosen.</summary>
     private async Task<Skill?> FindUsableSkillAsync(int? requestedSkillId, int? currentSkillId)
     {
         if (requestedSkillId is not { } skillId)

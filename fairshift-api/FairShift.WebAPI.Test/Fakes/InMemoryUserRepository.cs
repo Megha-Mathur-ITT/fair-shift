@@ -27,6 +27,13 @@ internal class InMemoryUserRepository : IUserRepository
     public Task<User?> FindWithSkillsAndAvailabilityAsync(int userId) =>
         Task.FromResult(SavedUsers.FirstOrDefault(user => user.Id == userId));
 
+    public Task<List<User>> GetActiveVolunteersOfEventAsync(int eventId) =>
+        Task.FromResult(SavedUsers
+            .Where(user => user.AccountStatus == AccountStatus.Active
+                && user.EventMemberships.Any(member => member.EventId == eventId && member.Role == EventRole.Volunteer))
+            .OrderBy(user => user.Name)
+            .ToList());
+
     public Task<List<User>> GetWithMembershipsAsync(AccountStatus? accountStatus = null) =>
         Task.FromResult(SavedUsers
             .Where(user => accountStatus == null || user.AccountStatus == accountStatus)

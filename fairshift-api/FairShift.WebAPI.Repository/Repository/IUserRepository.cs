@@ -10,6 +10,9 @@ public interface IUserRepository
     Task<User?> FindWithMembershipsByEmailAsync(string email);
     Task<User?> FindWithMembershipsByIdAsync(int userId);
     Task<User?> FindWithSkillsAndAvailabilityAsync(int userId);
+
+    Task<List<User>> GetActiveVolunteersOfEventAsync(int eventId);
+
     Task<List<User>> GetWithMembershipsAsync(AccountStatus? accountStatus = null);
     Task<int> CountActivePlatformAdminsAsync();
     Task<bool> IsActivePlatformAdminAsync(int userId);

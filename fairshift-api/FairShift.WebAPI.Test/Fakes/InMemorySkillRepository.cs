@@ -3,7 +3,6 @@ using FairShift.WebAPI.Repository.Repository;
 
 namespace FairShift.WebAPI.Test.Fakes;
 
-/// <summary>Compares names and codes case-insensitively, like the SQL Server default collation.</summary>
 internal class InMemorySkillRepository : ISkillRepository
 {
     private readonly List<Skill> _pendingSkills = [];

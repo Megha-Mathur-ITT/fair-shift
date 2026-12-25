@@ -114,6 +114,49 @@ body {
   line-height: 1.4;
 }
 
+.mat-mdc-menu-panel.notification-menu {
+  width: 360px;
+  max-width: 360px;
+}
+
+.notification-menu__heading {
+  padding: 8px 16px;
+  font: var(--mat-sys-title-small);
+}
+
+.notification-menu__item.mat-mdc-menu-item {
+  display: block;
+  height: auto;
+  padding: 8px 16px;
+  border-left: 3px solid transparent;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.notification-menu__item--unread.mat-mdc-menu-item {
+  border-left-color: var(--mat-sys-primary);
+  background: var(--mat-sys-primary-container);
+}
+
+.notification-menu__title {
+  font-weight: 500;
+}
+
+.notification-menu__body {
+  font-size: 13px;
+}
+
+.notification-menu__time,
+.notification-menu__empty {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 12px;
+}
+
+.notification-menu__empty {
+  margin: 0;
+  padding: 8px 16px 16px;
+}
+
 .dialog-error {
   margin: 0 0 12px;
   padding: 10px 12px;

@@ -1,5 +1,8 @@
+using FairShift.WebAPI.Service.Services.Assignments;
+using FairShift.WebAPI.Service.Services.Audit;
 using FairShift.WebAPI.Service.Services.Auth;
 using FairShift.WebAPI.Service.Services.Events;
+using FairShift.WebAPI.Service.Services.Notifications;
 using FairShift.WebAPI.Service.Services.Onboarding;
 using FairShift.WebAPI.Service.Services.Reactivation;
 using FairShift.WebAPI.Service.Services.Rules;
@@ -36,9 +39,27 @@ public static class DependencyInjection
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IAvailabilityService, AvailabilityService>();
         services.AddScoped<IOpenShiftService, OpenShiftService>();
+        services.AddScoped<IChangeableShiftFinder, ChangeableShiftFinder>();
         services.AddAssignmentRules();
+        services.AddAssignments();
+        services.AddNotificationsAndAudit();
 
         return services;
+    }
+
+    private static void AddAssignments(this IServiceCollection services)
+    {
+        services.AddScoped<IAssignmentEligibilityChecker, AssignmentEligibilityChecker>();
+        services.AddScoped<IAssignmentNotifier, AssignmentNotifier>();
+        services.AddScoped<IAssignmentService, AssignmentService>();
+        services.AddScoped<IAssignmentCandidateService, AssignmentCandidateService>();
+    }
+
+    private static void AddNotificationsAndAudit(this IServiceCollection services)
+    {
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<INotificationInboxService, NotificationInboxService>();
+        services.AddScoped<IAuditTrail, AuditTrail>();
     }
 
     private static void AddAssignmentRules(this IServiceCollection services)

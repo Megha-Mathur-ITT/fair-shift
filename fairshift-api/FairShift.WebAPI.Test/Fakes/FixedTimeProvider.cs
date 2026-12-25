@@ -1,6 +1,5 @@
 namespace FairShift.WebAPI.Test.Fakes;
 
-/// <summary>Local time equals UTC so date-based rules do not depend on the machine's time zone.</summary>
 internal class FixedTimeProvider : TimeProvider
 {
     public static readonly DateTimeOffset DefaultNow = new(2026, 12, 19, 10, 0, 0, TimeSpan.Zero);

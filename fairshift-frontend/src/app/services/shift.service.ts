@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { ShiftDetail } from '../core/models/assignment.models';
 import { SaveShiftRequest, Shift, ShiftUpdateResponse } from '../core/models/shift.models';
 import { environment } from '../../environments/environment';
 
@@ -12,6 +13,10 @@ export class ShiftService {
 
   listShifts(eventId: number): Observable<Shift[]> {
     return this.http.get<Shift[]>(this.eventShiftsUrl(eventId));
+  }
+
+  getShift(shiftId: number): Observable<ShiftDetail> {
+    return this.http.get<ShiftDetail>(this.shiftUrl(shiftId));
   }
 
   createShift(eventId: number, request: SaveShiftRequest): Observable<Shift> {

@@ -70,8 +70,7 @@ internal class EventProposalService : IEventProposalService
         return proposals.Select(proposal => proposal.ToResponse()).ToList();
     }
 
-    /// <summary>Dates are checked again because a proposal can wait days for review.</summary>
-    public async Task<EventProposalResponse> ApproveProposalAsync(
+  public async Task<EventProposalResponse> ApproveProposalAsync(
         int proposalId,
         int reviewerUserId,
         ReviewDecisionRequest review)
