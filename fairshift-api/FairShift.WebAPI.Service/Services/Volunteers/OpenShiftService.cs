@@ -51,19 +51,12 @@ internal class OpenShiftService : IOpenShiftService
         await _eventLifecycle.RefreshStatusesAsync(shifts.Select(shift => shift.Event).Distinct().ToList());
 
         return shifts
-            .Where(shift => _eventLifecycle.AcceptsChanges(shift.Event) && !IsHeldBy(shift, volunteerId))
+            .Where(shift => _eventLifecycle.AcceptsChanges(shift.Event) && !shift.IsHeldBy(volunteerId))
             .ToList();
-    }
-
-    private static bool IsHeldBy(Shift shift, int volunteerId)
-    {
-        return shift.Assignments.Any(assignment =>
-            assignment.VolunteerId == volunteerId && assignment.Status.HoldsSlot());
     }
 
     private static OpenShiftResponse ToResponse(Shift shift)
     {
-        var placesTaken = shift.Assignments.Count(assignment => assignment.Status.HoldsSlot());
         return new OpenShiftResponse(
             shift.Id,
             shift.EventId,
@@ -73,6 +66,6 @@ internal class OpenShiftService : IOpenShiftService
             shift.EndTime,
             shift.RequiredSkill?.Name,
             shift.Headcount,
-            shift.Headcount - placesTaken);
+            shift.Headcount - shift.PlacesTaken());
     }
 }

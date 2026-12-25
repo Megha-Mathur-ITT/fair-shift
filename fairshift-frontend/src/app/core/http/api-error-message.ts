@@ -6,6 +6,7 @@ interface ProblemDetails {
   title?: string;
   errorCode?: string;
   errors?: Record<string, string[]>;
+  reasons?: string[];
 }
 
 export function apiErrorMessage(error: unknown): string {
@@ -25,6 +26,14 @@ export function apiErrorCode(error: unknown): string | null {
     return null;
   }
   return (error.error as ProblemDetails | null)?.errorCode ?? null;
+}
+
+/** Failing assignment rules sent with a 422 response; empty for any other error. */
+export function apiErrorReasons(error: unknown): string[] {
+  if (!(error instanceof HttpErrorResponse)) {
+    return [];
+  }
+  return (error.error as ProblemDetails | null)?.reasons ?? [];
 }
 
 function firstValidationError(problem: ProblemDetails): string | undefined {

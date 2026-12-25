@@ -1,0 +1,15 @@
+.reasons-card {
+  margin-bottom: 16px;
+  border-color: var(--mat-sys-error);
+
+  ul {
+    margin: 8px 0 0;
+  }
+}
+
+.reasons-card__heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mat-sys-error);
+}

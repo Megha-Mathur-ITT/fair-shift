@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace FairShift.WebAPI.Repository.Models.RequestModels;
 
-/// <summary>Start and end are event-local wall-clock times (no time zone), like availability windows.</summary>
 public class SaveShiftRequest
 {
     [Required]

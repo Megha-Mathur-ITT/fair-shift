@@ -2,7 +2,12 @@ import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 
 import { AuthSessionStore } from '../core/auth/auth-session.store';
-import { EVENT_ID_ROUTE_PARAM, REQUIRED_ROLE_KEY, ROUTE_SEGMENTS } from '../core/constants/app.constants';
+import {
+  EVENT_ID_ROUTE_PARAM,
+  REQUIRED_ROLE_KEY,
+  ROUTE_SEGMENTS,
+  SHIFT_ID_ROUTE_PARAM
+} from '../core/constants/app.constants';
 import { authGuard } from '../core/guards/auth.guard';
 import { guestGuard } from '../core/guards/guest.guard';
 import { roleGuard } from '../core/guards/role.guard';
@@ -64,6 +69,12 @@ const coordinatorRoutes: Routes = [
     title: 'Event | FairShift',
     loadComponent: () => import('../views/coordinator/event-detail/event-detail.component')
       .then(m => m.EventDetailComponent)
+  },
+  {
+    path: `${ROUTE_SEGMENTS.shifts}/:${SHIFT_ID_ROUTE_PARAM}`,
+    title: 'Shift | FairShift',
+    loadComponent: () => import('../views/coordinator/shift-detail/shift-detail.component')
+      .then(m => m.ShiftDetailComponent)
   }
 ];
 

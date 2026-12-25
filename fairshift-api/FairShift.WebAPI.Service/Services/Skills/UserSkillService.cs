@@ -23,8 +23,7 @@ internal class UserSkillService : IUserSkillService
         return userSkills.Select(userSkill => userSkill.Skill).ToResponses();
     }
 
-    /// <summary>Retired skills the user already holds are kept; only new skills must be active.</summary>
-    public async Task<IReadOnlyList<SkillResponse>> ReplaceSkillsAsync(int userId, IReadOnlyCollection<int> skillIds)
+   public async Task<IReadOnlyList<SkillResponse>> ReplaceSkillsAsync(int userId, IReadOnlyCollection<int> skillIds)
     {
         var requestedIds = skillIds.ToHashSet();
         var currentSkills = await _userSkillRepository.GetByUserAsync(userId);

@@ -3,7 +3,6 @@ using FairShift.WebAPI.Repository.Repository;
 
 namespace FairShift.WebAPI.Authorization;
 
-/// <summary>Finds which event a request targets, from an "eventId", "shiftId" or "joinRequestId" route value.</summary>
 public class EventRouteResolver
 {
     private readonly IShiftRepository _shiftRepository;

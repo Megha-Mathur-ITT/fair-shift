@@ -14,6 +14,11 @@ internal static class ShiftTimeExtensions
         return DateOnly.FromDateTime(shift.StartTime);
     }
 
+    public static bool HasStartedBy(this Shift shift, DateTime localNow)
+    {
+        return shift.StartTime <= localNow;
+    }
+
     public static bool Overlaps(this Shift shift, Shift otherShift)
     {
         return shift.StartTime < otherShift.EndTime && otherShift.StartTime < shift.EndTime;

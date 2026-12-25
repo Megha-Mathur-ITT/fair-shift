@@ -43,6 +43,19 @@ internal class UserRepository : IUserRepository
             .FirstOrDefaultAsync(user => user.Id == userId);
     }
 
+    public Task<List<User>> GetActiveVolunteersOfEventAsync(int eventId)
+    {
+        return _dbContext.Users
+            .Include(user => user.UserSkills)
+            .ThenInclude(userSkill => userSkill.Skill)
+            .Include(user => user.AvailabilityWindows)
+            .Where(user => user.AccountStatus == AccountStatus.Active
+                && user.EventMemberships.Any(member => member.EventId == eventId && member.Role == EventRole.Volunteer))
+            .OrderBy(user => user.Name)
+            .AsSplitQuery()
+            .ToListAsync();
+    }
+
     public Task<List<User>> GetWithMembershipsAsync(AccountStatus? accountStatus = null)
     {
         return UsersWithMemberships()

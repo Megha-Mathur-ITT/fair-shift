@@ -38,6 +38,10 @@ public class GlobalExceptionHandler : IExceptionHandler
     {
         var problem = new ProblemDetails { Status = exception.StatusCode, Title = exception.Message };
         problem.Extensions["errorCode"] = exception.ErrorCode;
+        if (exception is RuleViolationException ruleViolation)
+        {
+            problem.Extensions["reasons"] = ruleViolation.Reasons;
+        }
         return problem;
     }
 

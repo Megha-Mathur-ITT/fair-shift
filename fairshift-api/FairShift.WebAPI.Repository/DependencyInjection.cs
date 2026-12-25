@@ -28,6 +28,8 @@ public static class DependencyInjection
         services.AddScoped<IEventJoinRequestRepository, EventJoinRequestRepository>();
         services.AddScoped<IUserSkillRepository, UserSkillRepository>();
         services.AddScoped<IAvailabilityWindowRepository, AvailabilityWindowRepository>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 
         return services;
     }

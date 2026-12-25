@@ -67,4 +67,13 @@ public static class ResponseMessages
     public const string AlreadyEventMember = "{0} is already a member of {1}.";
     public const string SelfAlreadyEventMember = "You are already a member of {0}.";
     public const string RequestAlreadyReviewed = "This request has already been {0}.";
+
+    public const string AssignmentRulesFailed = "{0} cannot take {1}.";
+    public const string NotEventVolunteer = "{0} is not a volunteer on {1}.";
+    public const string VolunteerInactive = "{0} is inactive and cannot be assigned.";
+    public const string AlreadyAssigned = "{0} is already on {1}.";
+    public const string AssignmentNotFound = "Volunteer {0} is not assigned to {1}.";
+    public const string ShiftStartedVolunteersLocked =
+        "Shift {0} has already started, so its volunteers can no longer be changed.";
+    public const string NotificationNotFound = "Notification {0} was not found.";
 }

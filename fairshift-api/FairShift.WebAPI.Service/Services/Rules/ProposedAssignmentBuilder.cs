@@ -34,12 +34,31 @@ internal class ProposedAssignmentBuilder : IProposedAssignmentBuilder
         var settings = await GetRuleSettingsAsync();
 
         return shifts
-            .Select(shift => new ProposedAssignment(
+            .Select(shift => new ProposedAssignment(shift, volunteer, OtherThan(shift, heldShifts), settings))
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<ProposedAssignment>> BuildForShiftAsync(
+        Shift shift,
+        IReadOnlyCollection<User> volunteers)
+    {
+        var volunteerIds = volunteers.Select(volunteer => volunteer.Id).ToList();
+        var heldShiftsByVolunteer = (await _assignmentRepository.GetActiveForVolunteersAsync(volunteerIds))
+            .ToLookup(assignment => assignment.VolunteerId, assignment => assignment.Shift);
+        var settings = await GetRuleSettingsAsync();
+
+        return volunteers
+            .Select(volunteer => new ProposedAssignment(
                 shift,
                 volunteer,
-                heldShifts.Where(heldShift => heldShift.Id != shift.Id).ToList(),
+                OtherThan(shift, heldShiftsByVolunteer[volunteer.Id]),
                 settings))
             .ToList();
+    }
+
+    private static List<Shift> OtherThan(Shift shift, IEnumerable<Shift> heldShifts)
+    {
+        return heldShifts.Where(heldShift => heldShift.Id != shift.Id).ToList();
     }
 
     private async Task<AssignmentRuleSettings> GetRuleSettingsAsync()

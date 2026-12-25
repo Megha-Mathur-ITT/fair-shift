@@ -34,6 +34,13 @@ public class ShiftsController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, shift);
     }
 
+    [HttpGet("shifts/{shiftId:int}")]
+    [Authorize(Policy = AuthorizationPolicies.EventViewer)]
+    public Task<ShiftDetailResponse> GetShift(int shiftId)
+    {
+        return _shiftService.GetShiftAsync(shiftId);
+    }
+
     [HttpPut("shifts/{shiftId:int}")]
     [Authorize(Policy = AuthorizationPolicies.EventCoordinator)]
     public Task<ShiftUpdateResponse> UpdateShift(int shiftId, SaveShiftRequest request)
