@@ -54,6 +54,12 @@ const adminRoutes: Routes = [
     title: 'Cross-event report | FairShift',
     loadComponent: () => import('../views/admin/cross-event-report/cross-event-report.component')
       .then(m => m.CrossEventReportComponent)
+  },
+  {
+    path: ROUTE_SEGMENTS.audit,
+    title: 'Audit log | FairShift',
+    loadComponent: () => import('../views/admin/audit-log/audit-log.component')
+      .then(m => m.AuditLogComponent)
   }
 ];
 

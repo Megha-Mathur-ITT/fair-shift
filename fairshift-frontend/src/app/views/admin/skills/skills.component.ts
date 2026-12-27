@@ -10,9 +10,11 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { filter, finalize } from 'rxjs';
 
 import { ToastService } from '../../../core/feedback/toast.service';
+import { apiErrorMessage } from '../../../core/http/api-error-message';
 import { Skill } from '../../../core/models/skill.models';
 import { SkillService } from '../../../services/skill.service';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { LoadErrorStateComponent } from '../../../shared/load-error-state/load-error-state.component';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { SkillDialogComponent, SkillDialogData } from './skill-dialog/skill-dialog.component';
 
@@ -27,6 +29,7 @@ import { SkillDialogComponent, SkillDialogData } from './skill-dialog/skill-dial
     MatTableModule,
     MatTooltipModule,
     EmptyStateComponent,
+    LoadErrorStateComponent,
     PageHeaderComponent
   ],
   templateUrl: './skills.component.html'
@@ -40,6 +43,7 @@ export class SkillsComponent {
   readonly skills = signal<Skill[]>([]);
   readonly showRetired = signal(false);
   readonly isLoading = signal(false);
+  readonly loadError = signal<string | null>(null);
 
   constructor() {
     this.loadSkills();
@@ -81,12 +85,13 @@ export class SkillsComponent {
       });
   }
 
-  private loadSkills(): void {
+  loadSkills(): void {
     const skills$ = this.showRetired() ? this.skillService.listAllSkills() : this.skillService.listActiveSkills();
     this.isLoading.set(true);
+    this.loadError.set(null);
     skills$.pipe(finalize(() => this.isLoading.set(false))).subscribe({
       next: skills => this.skills.set(skills),
-      error: error => this.toast.error(error)
+      error: error => this.loadError.set(apiErrorMessage(error))
     });
   }
 }

@@ -2,6 +2,7 @@ using FairShift.WebAPI.Common.Exceptions;
 using FairShift.WebAPI.Repository.Entities;
 using FairShift.WebAPI.Repository.Enums;
 using FairShift.WebAPI.Service.Services.Notifications;
+using FairShift.WebAPI.Test.Assignments;
 using FairShift.WebAPI.Test.Fakes;
 
 namespace FairShift.WebAPI.Test.Notifications;
@@ -16,7 +17,7 @@ public class NotificationInboxServiceTests
 
     public NotificationInboxServiceTests()
     {
-        _service = new NotificationInboxService(_notificationRepository);
+        _service = new NotificationInboxService(_notificationRepository, new IdleShiftReminderService());
     }
 
     [Fact]
@@ -50,6 +51,27 @@ public class NotificationInboxServiceTests
         await _service.MarkAsReadAsync(1, RahulId);
 
         Assert.Equal(0, (await _service.CountMyUnreadAsync(RahulId)).UnreadCount);
+    }
+
+    [Fact]
+    public async Task S43_UnreadCount_IncludesAReminderRaisedOnRead()
+    {
+        var scenario = new TechFestScenario();
+        var rahul = scenario.AddVolunteer(RahulId, "Rahul Sharma", TechFestScenario.Registration);
+        var soon = scenario.AddShift(1, "Registration Desk AM", 9, 13, TechFestScenario.Registration);
+        var start = FixedTimeProvider.DefaultNow.UtcDateTime.AddHours(6);
+        soon.StartTime = start;
+        soon.EndTime = start.AddHours(4);
+        scenario.Hold(soon, rahul);
+
+        var inbox = new NotificationInboxService(
+            _notificationRepository,
+            TestShiftReminder.Create(scenario, _notificationRepository, new FixedTimeProvider()));
+
+        var unread = await inbox.CountMyUnreadAsync(RahulId);
+
+        Assert.Equal(1, unread.UnreadCount);
+        Assert.Equal(NotificationType.ShiftReminder, Assert.Single(_notificationRepository.SavedNotifications).Type);
     }
 
     [Fact]

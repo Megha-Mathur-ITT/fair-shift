@@ -5,7 +5,9 @@
     <mat-progress-bar mode="indeterminate" />
   }
 
-  @if (!isLoading() && proposals().length === 0) {
+  @if (!isLoading() && loadError(); as message) {
+    <app-load-error-state [message]="message" (retry)="loadProposals()" />
+  } @else if (!isLoading() && proposals().length === 0) {
     <app-empty-state
       icon="post_add"
       title="No pending proposals"

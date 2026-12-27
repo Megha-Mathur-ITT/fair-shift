@@ -71,7 +71,9 @@ public static class DependencyInjection
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<INotificationInboxService, NotificationInboxService>();
         services.AddScoped<IUnderstaffedAlertService, UnderstaffedAlertService>();
+        services.AddScoped<IShiftReminderService, ShiftReminderService>();
         services.AddScoped<IAuditTrail, AuditTrail>();
+        services.AddScoped<IAuditLogService, AuditLogService>();
     }
 
     private static void AddReporting(this IServiceCollection services)

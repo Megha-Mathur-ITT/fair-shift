@@ -12,9 +12,11 @@ import { filter, finalize } from 'rxjs';
 import { eventDetailPath } from '../../../core/constants/app.constants';
 import { EVENT_STATUS_LABELS, MATCHING_STRATEGY_LABELS } from '../../../core/constants/event-labels';
 import { ToastService } from '../../../core/feedback/toast.service';
+import { apiErrorMessage } from '../../../core/http/api-error-message';
 import { EventDetails } from '../../../core/models/event.models';
 import { EventService } from '../../../services/event.service';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { LoadErrorStateComponent } from '../../../shared/load-error-state/load-error-state.component';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { EventDialogComponent, EventDialogData } from '../event-dialog/event-dialog.component';
 
@@ -29,6 +31,7 @@ import { EventDialogComponent, EventDialogData } from '../event-dialog/event-dia
     MatProgressBarModule,
     MatTableModule,
     EmptyStateComponent,
+    LoadErrorStateComponent,
     PageHeaderComponent
   ],
   templateUrl: './events-list.component.html'
@@ -43,6 +46,7 @@ export class EventsListComponent {
   readonly detailPath = eventDetailPath;
   readonly events = signal<EventDetails[]>([]);
   readonly isLoading = signal(false);
+  readonly loadError = signal<string | null>(null);
 
   constructor() {
     this.loadEvents();
@@ -67,14 +71,15 @@ export class EventsListComponent {
       });
   }
 
-  private loadEvents(): void {
+  loadEvents(): void {
     this.isLoading.set(true);
+    this.loadError.set(null);
     this.eventService
       .listEvents()
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: events => this.events.set(events),
-        error: error => this.toast.error(error)
+        error: error => this.loadError.set(apiErrorMessage(error))
       });
   }
 }

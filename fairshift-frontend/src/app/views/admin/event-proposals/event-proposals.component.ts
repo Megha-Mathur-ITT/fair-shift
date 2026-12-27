@@ -9,9 +9,11 @@ import { filter, finalize, switchMap } from 'rxjs';
 
 import { MATCHING_STRATEGY_LABELS } from '../../../core/constants/event-labels';
 import { ToastService } from '../../../core/feedback/toast.service';
+import { apiErrorMessage } from '../../../core/http/api-error-message';
 import { EventProposal } from '../../../core/models/onboarding.models';
 import { EventProposalService } from '../../../services/event-proposal.service';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { LoadErrorStateComponent } from '../../../shared/load-error-state/load-error-state.component';
 import { openNoteDialog } from '../../../shared/note-dialog/note-dialog.component';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 
@@ -24,6 +26,7 @@ import { PageHeaderComponent } from '../../../shared/page-header/page-header.com
     MatProgressBarModule,
     MatTableModule,
     EmptyStateComponent,
+    LoadErrorStateComponent,
     PageHeaderComponent
   ],
   templateUrl: './event-proposals.component.html'
@@ -36,14 +39,21 @@ export class EventProposalsComponent {
   readonly displayedColumns = ['requester', 'event', 'message', 'requestedAt', 'actions'];
   readonly proposals = signal<EventProposal[]>([]);
   readonly isLoading = signal(true);
+  readonly loadError = signal<string | null>(null);
 
   constructor() {
+    this.loadProposals();
+  }
+
+  loadProposals(): void {
+    this.isLoading.set(true);
+    this.loadError.set(null);
     this.proposalService
       .listPendingProposals()
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: proposals => this.proposals.set(proposals),
-        error: error => this.toast.error(error)
+        error: error => this.loadError.set(apiErrorMessage(error))
       });
   }
 

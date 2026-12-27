@@ -11,11 +11,13 @@ import { MatTableModule } from '@angular/material/table';
 import { filter, finalize, Observable, of, switchMap } from 'rxjs';
 
 import { ToastService } from '../../../core/feedback/toast.service';
+import { apiErrorMessage } from '../../../core/http/api-error-message';
 import { AccountStatus } from '../../../core/models/auth.models';
 import { UserSummary } from '../../../core/models/user.models';
 import { UserService } from '../../../services/user.service';
 import { openConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { LoadErrorStateComponent } from '../../../shared/load-error-state/load-error-state.component';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 
 type StatusFilter = 'All' | AccountStatus;
@@ -32,6 +34,7 @@ type StatusFilter = 'All' | AccountStatus;
     MatSlideToggleModule,
     MatTableModule,
     EmptyStateComponent,
+    LoadErrorStateComponent,
     PageHeaderComponent
   ],
   templateUrl: './users.component.html',
@@ -47,6 +50,7 @@ export class UsersComponent {
   readonly statusFilter = signal<StatusFilter>('All');
   readonly users = signal<UserSummary[]>([]);
   readonly isLoading = signal(false);
+  readonly loadError = signal<string | null>(null);
 
   constructor() {
     this.loadUsers();
@@ -91,15 +95,16 @@ export class UsersComponent {
       });
   }
 
-  private loadUsers(): void {
+  loadUsers(): void {
     const statusFilter = this.statusFilter();
     this.isLoading.set(true);
+    this.loadError.set(null);
     this.userService
       .listUsers(statusFilter === 'All' ? undefined : statusFilter)
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: users => this.users.set(users),
-        error: error => this.toast.error(error)
+        error: error => this.loadError.set(apiErrorMessage(error))
       });
   }
 

@@ -9,10 +9,12 @@ import { finalize } from 'rxjs';
 
 import { ROUTE_PATHS } from '../../../core/constants/app.constants';
 import { ToastService } from '../../../core/feedback/toast.service';
+import { apiErrorMessage } from '../../../core/http/api-error-message';
 import { OpenShift } from '../../../core/models/volunteer.models';
 import { AssignmentService } from '../../../services/assignment.service';
 import { VolunteerService } from '../../../services/volunteer.service';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { LoadErrorStateComponent } from '../../../shared/load-error-state/load-error-state.component';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import {
   RuleRejection,
@@ -30,6 +32,7 @@ import {
     MatProgressBarModule,
     MatTableModule,
     EmptyStateComponent,
+    LoadErrorStateComponent,
     PageHeaderComponent,
     RuleReasonsCardComponent
   ],
@@ -43,6 +46,7 @@ export class OpenShiftsComponent {
   readonly profilePath = ROUTE_PATHS.volunteerProfile;
   readonly columns = ['event', 'title', 'when', 'skill', 'openPlaces', 'actions'];
   readonly isLoading = signal(true);
+  readonly loadError = signal<string | null>(null);
   readonly openShifts = signal<OpenShift[]>([]);
   readonly applyingShiftId = signal<number | null>(null);
   readonly rejection = signal<RuleRejection | null>(null);
@@ -78,14 +82,15 @@ export class OpenShiftsComponent {
     this.rejection.set(null);
   }
 
-  private loadOpenShifts(): void {
+  loadOpenShifts(): void {
     this.isLoading.set(true);
+    this.loadError.set(null);
     this.volunteerService
       .listMyOpenShifts()
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: openShifts => this.openShifts.set(openShifts),
-        error: error => this.toast.error(error)
+        error: error => this.loadError.set(apiErrorMessage(error))
       });
   }
 }

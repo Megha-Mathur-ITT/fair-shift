@@ -20,7 +20,9 @@
     <mat-progress-bar mode="indeterminate" />
   }
 
-  @if (!isLoading() && users().length === 0) {
+  @if (!isLoading() && loadError(); as message) {
+    <app-load-error-state [message]="message" (retry)="loadUsers()" />
+  } @else if (!isLoading() && users().length === 0) {
     <app-empty-state icon="group_off" title="No users" message="No users match this filter." />
   } @else {
     <table mat-table [dataSource]="users()" class="data-table">

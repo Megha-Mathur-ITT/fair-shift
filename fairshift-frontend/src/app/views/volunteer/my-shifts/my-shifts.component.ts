@@ -10,11 +10,13 @@ import { filter, finalize, switchMap } from 'rxjs';
 
 import { ROUTE_PATHS } from '../../../core/constants/app.constants';
 import { ToastService } from '../../../core/feedback/toast.service';
+import { apiErrorMessage } from '../../../core/http/api-error-message';
 import { MyShift, MyShifts } from '../../../core/models/assignment.models';
 import { AssignmentService } from '../../../services/assignment.service';
 import { VolunteerService } from '../../../services/volunteer.service';
 import { openConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { LoadErrorStateComponent } from '../../../shared/load-error-state/load-error-state.component';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 
 @Component({
@@ -27,6 +29,7 @@ import { PageHeaderComponent } from '../../../shared/page-header/page-header.com
     MatProgressBarModule,
     MatTableModule,
     EmptyStateComponent,
+    LoadErrorStateComponent,
     PageHeaderComponent
   ],
   templateUrl: './my-shifts.component.html'
@@ -40,6 +43,7 @@ export class MyShiftsComponent {
   readonly openShiftsPath = ROUTE_PATHS.volunteerOpenShifts;
   readonly columns = ['event', 'title', 'when', 'skill', 'status', 'respondBy', 'actions'];
   readonly isLoading = signal(true);
+  readonly loadError = signal<string | null>(null);
   readonly mine = signal<MyShifts | null>(null);
   readonly respondingId = signal<number | null>(null);
 
@@ -95,14 +99,15 @@ export class MyShiftsComponent {
       });
   }
 
-  private loadMyShifts(): void {
+  loadMyShifts(): void {
     this.isLoading.set(true);
+    this.loadError.set(null);
     this.volunteerService
       .listMyShifts()
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: mine => this.mine.set(mine),
-        error: error => this.toast.error(error)
+        error: error => this.loadError.set(apiErrorMessage(error))
       });
   }
 }

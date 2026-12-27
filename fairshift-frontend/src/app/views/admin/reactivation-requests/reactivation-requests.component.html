@@ -5,7 +5,9 @@
     <mat-progress-bar mode="indeterminate" />
   }
 
-  @if (!isLoading() && requests().length === 0) {
+  @if (!isLoading() && loadError(); as message) {
+    <app-load-error-state [message]="message" (retry)="loadRequests()" />
+  } @else if (!isLoading() && requests().length === 0) {
     <app-empty-state
       icon="how_to_reg"
       title="No pending requests"

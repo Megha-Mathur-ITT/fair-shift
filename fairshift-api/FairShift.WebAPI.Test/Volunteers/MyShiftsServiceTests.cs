@@ -59,8 +59,10 @@ public class MyShiftsServiceTests
     private MyShiftsService Service()
     {
         var timeProvider = new FixedTimeProvider();
+        var notifications = new InMemoryNotificationRepository();
         return new MyShiftsService(
             TestAssignmentExpiry.Create(_scenario.AssignmentRepository, _scenario.MemberRepository, timeProvider),
+            TestShiftReminder.Create(_scenario, notifications, timeProvider),
             _scenario.AssignmentRepository,
             timeProvider);
     }

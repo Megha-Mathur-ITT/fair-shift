@@ -9,12 +9,13 @@ import { catchError, finalize, forkJoin, map, of, switchMap } from 'rxjs';
 
 import { eventCoveragePath, eventDetailPath, ROUTE_PATHS } from '../../../core/constants/app.constants';
 import { EVENT_STATUS_LABELS } from '../../../core/constants/event-labels';
-import { ToastService } from '../../../core/feedback/toast.service';
+import { apiErrorMessage } from '../../../core/http/api-error-message';
 import { EventCoverage } from '../../../core/models/coverage.models';
 import { EventDetails } from '../../../core/models/event.models';
 import { CoverageService } from '../../../services/coverage.service';
 import { EventService } from '../../../services/event.service';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { LoadErrorStateComponent } from '../../../shared/load-error-state/load-error-state.component';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 
 interface EventDashboardTile {
@@ -32,6 +33,7 @@ interface EventDashboardTile {
     MatIconModule,
     MatProgressBarModule,
     EmptyStateComponent,
+    LoadErrorStateComponent,
     PageHeaderComponent
   ],
   templateUrl: './coordinator-dashboard.component.html',
@@ -40,7 +42,6 @@ interface EventDashboardTile {
 export class CoordinatorDashboardComponent {
   private readonly eventService = inject(EventService);
   private readonly coverageService = inject(CoverageService);
-  private readonly toast = inject(ToastService);
 
   readonly eventsPath = ROUTE_PATHS.coordinatorEvents;
   readonly detailPath = eventDetailPath;
@@ -48,8 +49,15 @@ export class CoordinatorDashboardComponent {
   readonly statusLabels = EVENT_STATUS_LABELS;
   readonly tiles = signal<EventDashboardTile[]>([]);
   readonly isLoading = signal(true);
+  readonly loadError = signal<string | null>(null);
 
   constructor() {
+    this.loadDashboard();
+  }
+
+  loadDashboard(): void {
+    this.isLoading.set(true);
+    this.loadError.set(null);
     this.eventService
       .listEvents()
       .pipe(
@@ -58,7 +66,7 @@ export class CoordinatorDashboardComponent {
       )
       .subscribe({
         next: tiles => this.tiles.set(tiles),
-        error: error => this.toast.error(error)
+        error: error => this.loadError.set(apiErrorMessage(error))
       });
   }
 

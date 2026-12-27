@@ -16,7 +16,9 @@
     <mat-progress-bar mode="indeterminate" />
   }
 
-  @if (!isLoading() && skills().length === 0) {
+  @if (!isLoading() && loadError(); as message) {
+    <app-load-error-state [message]="message" (retry)="loadSkills()" />
+  } @else if (!isLoading() && skills().length === 0) {
     <app-empty-state icon="workspace_premium" title="No skills yet" message="Add the first skill to the catalog." />
   } @else {
     <table mat-table [dataSource]="skills()" class="data-table">

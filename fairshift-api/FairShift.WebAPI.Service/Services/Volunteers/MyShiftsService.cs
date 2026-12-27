@@ -4,6 +4,7 @@ using FairShift.WebAPI.Repository.Enums;
 using FairShift.WebAPI.Repository.Models.ResponseModels;
 using FairShift.WebAPI.Repository.Repository;
 using FairShift.WebAPI.Service.Services.Assignments;
+using FairShift.WebAPI.Service.Services.Notifications;
 using FairShift.WebAPI.Service.Services.Rules;
 
 namespace FairShift.WebAPI.Service.Services.Volunteers;
@@ -11,15 +12,18 @@ namespace FairShift.WebAPI.Service.Services.Volunteers;
 internal class MyShiftsService : IMyShiftsService
 {
     private readonly IPendingAssignmentExpiry _pendingAssignmentExpiry;
+    private readonly IShiftReminderService _shiftReminderService;
     private readonly IAssignmentRepository _assignmentRepository;
     private readonly TimeProvider _timeProvider;
 
     public MyShiftsService(
         IPendingAssignmentExpiry pendingAssignmentExpiry,
+        IShiftReminderService shiftReminderService,
         IAssignmentRepository assignmentRepository,
         TimeProvider timeProvider)
     {
         _pendingAssignmentExpiry = pendingAssignmentExpiry;
+        _shiftReminderService = shiftReminderService;
         _assignmentRepository = assignmentRepository;
         _timeProvider = timeProvider;
     }
@@ -27,6 +31,7 @@ internal class MyShiftsService : IMyShiftsService
     public async Task<MyShiftsResponse> GetMyShiftsAsync(int volunteerId)
     {
         await _pendingAssignmentExpiry.ExpireOverdueAsync();
+        await _shiftReminderService.RaiseDueRemindersAsync(volunteerId);
         var assignments = await _assignmentRepository.GetActiveForVolunteerAsync(volunteerId);
         return new MyShiftsResponse(HoursThisWeek(assignments), UpcomingShifts(assignments));
     }
