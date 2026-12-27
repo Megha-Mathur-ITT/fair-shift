@@ -51,6 +51,9 @@ A person's role is set per event. The same person can coordinate one event and v
 - Approve or reject join requests for your events. Approved people become volunteers on that event.
 - Event status updates by date: **Scheduled**, **In progress**, **Completed**, or **Closed**.
   Completed and closed events cannot be changed.
+- **Coverage** dashboard: filled versus required places per shift, with understaffed shifts highlighted.
+- **Hours per volunteer** report, so you can see whether the workload is fair.
+- An understaffed alert when a shift starts within 24 hours and is not full.
 
 ### Volunteer
 
@@ -68,6 +71,7 @@ A person's role is set per event. The same person can coordinate one event and v
 - **Rule settings**: change the limits used by the shift rules.
 - **Reactivation requests**: approve or reject requests from deactivated users.
 - **Event proposals**: approve or reject new event ideas from members.
+- **Cross-event report**: coverage and hours across every event.
 
 ### Shift rules
 
@@ -87,10 +91,8 @@ Before a shift is shown to a volunteer, the app checks these rules:
 These parts are planned and already exist in the database design, but there are no screens or API
 endpoints for them yet:
 
-- Volunteers signing up for a shift, and automatic assignment using the chosen matching strategy.
-- Notifications and reminders. The "reminder lead hours" and "accept within hours" settings are saved
-  but nothing uses them yet.
-- Audit log.
+- Shift reminders for confirmed volunteers (the reminder lead hours setting).
+- Audit log page.
 
 ## How to run locally
 

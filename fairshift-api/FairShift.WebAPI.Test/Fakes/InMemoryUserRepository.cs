@@ -34,6 +34,13 @@ internal class InMemoryUserRepository : IUserRepository
             .OrderBy(user => user.Name)
             .ToList());
 
+    public Task<List<User>> GetVolunteersOfEventAsync(int eventId) =>
+        Task.FromResult(SavedUsers
+            .Where(user => user.EventMemberships.Any(member =>
+                member.EventId == eventId && member.Role == EventRole.Volunteer))
+            .OrderBy(user => user.Name)
+            .ToList());
+
     public Task<List<User>> GetWithMembershipsAsync(AccountStatus? accountStatus = null) =>
         Task.FromResult(SavedUsers
             .Where(user => accountStatus == null || user.AccountStatus == accountStatus)

@@ -13,4 +13,7 @@ public static class NotificationMessages
     public const string ExpiredTitle = "Shift assignment expired";
     public const string ExpiredBody =
         "You did not accept {0} ({1}) on {2:ddd d MMM, HH:mm}-{3:HH:mm} in time. The place has been reopened.";
+    public const string UnderstaffedTitle = "Shift is understaffed";
+    public const string UnderstaffedBody =
+        "{0} ({1}) starts at {2:ddd d MMM, HH:mm} with {3} of {4} places filled.";
 }

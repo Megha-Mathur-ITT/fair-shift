@@ -28,6 +28,14 @@
         </div>
 
         <div class="event-card__actions">
+          <a mat-stroked-button [routerLink]="coveragePath">
+            <mat-icon>groups</mat-icon>
+            Coverage
+          </a>
+          <a mat-stroked-button [routerLink]="hoursPath">
+            <mat-icon>bar_chart</mat-icon>
+            Hours
+          </a>
           @if (event.acceptsChanges) {
             <button mat-stroked-button type="button" (click)="editEvent(event)">
               <mat-icon>edit</mat-icon>

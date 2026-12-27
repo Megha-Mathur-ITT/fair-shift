@@ -1,5 +1,6 @@
 using FairShift.WebAPI.Repository.Data;
 using FairShift.WebAPI.Repository.Entities;
+using FairShift.WebAPI.Repository.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace FairShift.WebAPI.Repository.Repository;
@@ -33,6 +34,16 @@ internal class NotificationRepository : INotificationRepository
     {
         return _dbContext.Notifications.FirstOrDefaultAsync(notification =>
             notification.Id == notificationId && notification.UserId == userId);
+    }
+
+    public Task<bool> HasRelatedAsync(
+        int userId, NotificationType type, string relatedEntityType, int relatedEntityId)
+    {
+        return _dbContext.Notifications.AnyAsync(notification =>
+            notification.UserId == userId
+            && notification.Type == type
+            && notification.RelatedEntityType == relatedEntityType
+            && notification.RelatedEntityId == relatedEntityId);
     }
 
     public void Add(Notification notification)

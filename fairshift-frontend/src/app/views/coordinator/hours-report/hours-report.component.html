@@ -1,0 +1,55 @@
+<a mat-button class="back-link" [routerLink]="eventPath">
+  <mat-icon>arrow_back</mat-icon>
+  Back to event
+</a>
+
+<app-page-header [title]="title()" [subtitle]="subtitle()" />
+
+<div class="page-toolbar">
+  <span class="page-toolbar__spacer"></span>
+  <a mat-stroked-button [routerLink]="coveragePath">
+    <mat-icon>groups</mat-icon>
+    Coverage
+  </a>
+</div>
+
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (!report() || report()!.volunteers.length === 0) {
+  <app-empty-state
+    icon="bar_chart"
+    title="No volunteers yet"
+    message="Hours appear here once people join this event as volunteers."
+  />
+} @else {
+  <mat-card appearance="outlined" class="table-card">
+    <table mat-table [dataSource]="report()!.volunteers" class="data-table">
+      <ng-container matColumnDef="volunteer">
+        <th mat-header-cell *matHeaderCellDef>Volunteer</th>
+        <td mat-cell *matCellDef="let row">{{ row.volunteerName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="confirmed">
+        <th mat-header-cell *matHeaderCellDef>Confirmed hours</th>
+        <td mat-cell *matCellDef="let row">{{ row.confirmedHours | number: '1.0-1' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="pending">
+        <th mat-header-cell *matHeaderCellDef>Pending hours</th>
+        <td mat-cell *matCellDef="let row">{{ row.pendingHours | number: '1.0-1' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="total">
+        <th mat-header-cell *matHeaderCellDef>Total hours</th>
+        <td mat-cell *matCellDef="let row">{{ row.totalHours | number: '1.0-1' }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: columns"
+        [class.above-average-row]="row.totalHours > report()!.averageHours"
+      ></tr>
+    </table>
+  </mat-card>
+}

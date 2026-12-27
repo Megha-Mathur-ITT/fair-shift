@@ -4,6 +4,7 @@ using FairShift.WebAPI.Service.Services.Auth;
 using FairShift.WebAPI.Service.Services.Events;
 using FairShift.WebAPI.Service.Services.Notifications;
 using FairShift.WebAPI.Service.Services.Onboarding;
+using FairShift.WebAPI.Service.Services.Reporting;
 using FairShift.WebAPI.Service.Services.Reactivation;
 using FairShift.WebAPI.Service.Services.Rules;
 using FairShift.WebAPI.Service.Services.RuleSettings;
@@ -45,6 +46,7 @@ public static class DependencyInjection
         services.AddAssignmentRules();
         services.AddAssignments();
         services.AddNotificationsAndAudit();
+        services.AddReporting();
 
         return services;
     }
@@ -68,7 +70,15 @@ public static class DependencyInjection
     {
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<INotificationInboxService, NotificationInboxService>();
+        services.AddScoped<IUnderstaffedAlertService, UnderstaffedAlertService>();
         services.AddScoped<IAuditTrail, AuditTrail>();
+    }
+
+    private static void AddReporting(this IServiceCollection services)
+    {
+        services.AddScoped<ICoverageService, CoverageService>();
+        services.AddScoped<IHoursReportService, HoursReportService>();
+        services.AddScoped<ICrossEventReportService, CrossEventReportService>();
     }
 
     private static void AddAssignmentRules(this IServiceCollection services)

@@ -1,0 +1,25 @@
+.back-link {
+  margin-bottom: 8px;
+}
+
+.understaffed-banner {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.shift-link {
+  color: var(--mat-sys-primary);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.understaffed-row {
+  background: var(--mat-sys-error-container);
+}
