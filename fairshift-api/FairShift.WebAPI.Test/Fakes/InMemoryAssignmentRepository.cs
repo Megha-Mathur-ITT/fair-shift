@@ -24,6 +24,26 @@ internal class InMemoryAssignmentRepository : IAssignmentRepository
             .Where(assignment => volunteerIds.Contains(assignment.VolunteerId) && !assignment.Shift.IsCancelled)
             .ToList());
 
+    public Task<List<Assignment>> GetActiveForVolunteerAsync(int volunteerId) =>
+        Task.FromResult(ActiveAssignments()
+            .Where(assignment => assignment.VolunteerId == volunteerId && !assignment.Shift.IsCancelled)
+            .OrderBy(assignment => assignment.Shift.StartTime)
+            .ThenBy(assignment => assignment.Shift.Title)
+            .ToList());
+
+    public Task<List<Assignment>> GetOverduePendingAsync(DateTime utcNow) =>
+        Task.FromResult(AllAssignments()
+            .Where(assignment => assignment.Status == AssignmentStatus.Pending
+                && assignment.ResponseDeadline != null
+                && assignment.ResponseDeadline < utcNow)
+            .ToList());
+
+    public Task<Assignment?> FindByIdAsync(int assignmentId) =>
+        Task.FromResult(AllAssignments().FirstOrDefault(assignment => assignment.Id == assignmentId));
+
+    public Task<int?> FindEventIdAsync(int assignmentId) =>
+        Task.FromResult(AllAssignments().FirstOrDefault(assignment => assignment.Id == assignmentId)?.Shift.EventId);
+
     public void Add(Assignment assignment) => _pendingAssignments.Add(assignment);
 
     public Task SaveChangesAsync()

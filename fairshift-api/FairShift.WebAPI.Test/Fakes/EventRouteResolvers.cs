@@ -7,8 +7,10 @@ internal static class EventRouteResolvers
        public static EventRouteResolver ForEventRoutesOnly()
     {
         var eventRepository = new InMemoryEventRepository();
+        var shiftRepository = new InMemoryShiftRepository(eventRepository);
         return new EventRouteResolver(
-            new InMemoryShiftRepository(eventRepository),
-            new InMemoryEventJoinRequestRepository(eventRepository, new InMemoryUserRepository()));
+            shiftRepository,
+            new InMemoryEventJoinRequestRepository(eventRepository, new InMemoryUserRepository()),
+            new InMemoryAssignmentRepository(shiftRepository));
     }
 }

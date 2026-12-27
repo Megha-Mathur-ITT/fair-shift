@@ -110,15 +110,17 @@ public class OpenShiftServiceTests
     private OpenShiftService Service(DateTimeOffset? now = null)
     {
         var timeProvider = new FixedTimeProvider(now);
+        var assignmentRepository = new InMemoryAssignmentRepository(_shiftRepository);
         var builder = new ProposedAssignmentBuilder(
             _userRepository,
-            new InMemoryAssignmentRepository(_shiftRepository),
+            assignmentRepository,
             new RuleSettingsService(new InMemoryRuleSettingRepository(), timeProvider));
         return new OpenShiftService(
             _shiftRepository,
             new EventLifecycle(_eventRepository, timeProvider),
             builder,
             AssignmentRules.CreateEngine(),
+            TestAssignmentExpiry.Create(assignmentRepository, new InMemoryEventMemberRepository(), timeProvider),
             timeProvider);
     }
 

@@ -19,9 +19,11 @@ import {
   MATCHING_STRATEGY_LABELS
 } from '../../../core/constants/event-labels';
 import { ToastService } from '../../../core/feedback/toast.service';
+import { AutoAssignResult } from '../../../core/models/assignment.models';
 import { EventDetails, MatchingStrategy } from '../../../core/models/event.models';
 import { Shift, ShiftUpdateResponse } from '../../../core/models/shift.models';
 import { Skill } from '../../../core/models/skill.models';
+import { AssignmentService } from '../../../services/assignment.service';
 import { EventService } from '../../../services/event.service';
 import { ShiftService } from '../../../services/shift.service';
 import { SkillService } from '../../../services/skill.service';
@@ -58,6 +60,7 @@ interface ShiftConflictNotice {
 export class EventDetailComponent {
   private readonly eventService = inject(EventService);
   private readonly shiftService = inject(ShiftService);
+  private readonly assignmentService = inject(AssignmentService);
   private readonly skillService = inject(SkillService);
   private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);
@@ -72,7 +75,9 @@ export class EventDetailComponent {
   readonly event = signal<EventDetails | null>(null);
   readonly shifts = signal<Shift[]>([]);
   readonly conflictNotice = signal<ShiftConflictNotice | null>(null);
+  readonly autoAssignResult = signal<AutoAssignResult | null>(null);
   readonly isLoadingShifts = signal(false);
+  readonly isAutoAssigning = signal(false);
   private readonly activeSkills = signal<Skill[]>([]);
 
   constructor() {
@@ -156,6 +161,35 @@ export class EventDetailComponent {
 
   dismissConflicts(): void {
     this.conflictNotice.set(null);
+  }
+
+  autoAssign(event: EventDetails): void {
+    openConfirmDialog(this.dialog, {
+      title: `Auto-assign ${event.title}?`,
+      message:
+        'Open places are filled with the event matching strategy. Each assignment stays pending until the volunteer accepts.',
+      confirmLabel: 'Auto-assign'
+    })
+      .pipe(
+        filter(confirmed => !!confirmed),
+        switchMap(() => {
+          this.isAutoAssigning.set(true);
+          return this.assignmentService.autoAssign(this.eventId);
+        }),
+        finalize(() => this.isAutoAssigning.set(false))
+      )
+      .subscribe({
+        next: result => {
+          this.autoAssignResult.set(result);
+          this.loadShifts();
+          this.toast.success(`Auto-assign saved ${result.assigned} pending assignment(s).`);
+        },
+        error: error => this.toast.error(error)
+      });
+  }
+
+  dismissAutoAssignResult(): void {
+    this.autoAssignResult.set(null);
   }
 
   assignedCount(shift: Shift): number {

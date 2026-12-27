@@ -17,6 +17,7 @@ internal class ShiftRepository : IShiftRepository
     public Task<List<Shift>> GetByEventAsync(int eventId)
     {
         return ShiftsWithSkillAndAssignments()
+            .Include(shift => shift.Event)
             .Where(shift => shift.EventId == eventId)
             .OrderBy(shift => shift.StartTime)
             .ThenBy(shift => shift.Title)

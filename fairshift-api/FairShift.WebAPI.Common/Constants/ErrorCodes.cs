@@ -31,4 +31,8 @@ public static class ErrorCodes
     public const string NotEventVolunteer = "NOT_EVENT_VOLUNTEER";
     public const string VolunteerInactive = "VOLUNTEER_INACTIVE";
     public const string AlreadyAssigned = "ALREADY_ASSIGNED";
+    public const string AssignmentNotPending = "ASSIGNMENT_NOT_PENDING";
+    public const string AssignmentNotYours = "ASSIGNMENT_NOT_YOURS";
+    public const string AssignmentDeadlinePassed = "ASSIGNMENT_DEADLINE_PASSED";
+    public const string MatchingStrategyNotEnabled = "MATCHING_STRATEGY_NOT_ENABLED";
 }

@@ -86,6 +86,12 @@ const volunteerRoutes: Routes = [
       .then(m => m.VolunteerDashboardComponent)
   },
   {
+    path: ROUTE_SEGMENTS.myShifts,
+    title: 'My shifts | FairShift',
+    loadComponent: () => import('../views/volunteer/my-shifts/my-shifts.component')
+      .then(m => m.MyShiftsComponent)
+  },
+  {
     path: ROUTE_SEGMENTS.openShifts,
     title: 'Open shifts | FairShift',
     loadComponent: () => import('../views/volunteer/open-shifts/open-shifts.component')
