@@ -20,6 +20,7 @@ export const ROUTE_SEGMENTS = {
   ruleSettings: 'rule-settings',
   reactivationRequests: 'reactivation-requests',
   eventProposals: 'event-proposals',
+  audit: 'audit',
   events: 'events',
   shifts: 'shifts',
   coverage: 'coverage',
@@ -49,6 +50,7 @@ export const ROUTE_PATHS = {
   adminReactivationRequests: `/${ROUTE_SEGMENTS.admin}/${ROUTE_SEGMENTS.reactivationRequests}`,
   adminEventProposals: `/${ROUTE_SEGMENTS.admin}/${ROUTE_SEGMENTS.eventProposals}`,
   adminCrossEvent: `/${ROUTE_SEGMENTS.admin}/${ROUTE_SEGMENTS.crossEvent}`,
+  adminAudit: `/${ROUTE_SEGMENTS.admin}/${ROUTE_SEGMENTS.audit}`,
   coordinator: `/${ROUTE_SEGMENTS.coordinator}`,
   coordinatorEvents: `/${ROUTE_SEGMENTS.coordinator}/${ROUTE_SEGMENTS.events}`,
   volunteer: `/${ROUTE_SEGMENTS.volunteer}`,
@@ -71,7 +73,8 @@ export const ADMIN_SECTION_LINKS: readonly NavLink[] = [
   { label: 'Rule settings', icon: 'tune', path: ROUTE_PATHS.adminRuleSettings },
   { label: 'Reactivations', icon: 'how_to_reg', path: ROUTE_PATHS.adminReactivationRequests },
   { label: 'Event proposals', icon: 'post_add', path: ROUTE_PATHS.adminEventProposals },
-  { label: 'Cross-event report', icon: 'insights', path: ROUTE_PATHS.adminCrossEvent }
+  { label: 'Cross-event report', icon: 'insights', path: ROUTE_PATHS.adminCrossEvent },
+  { label: 'Audit log', icon: 'history', path: ROUTE_PATHS.adminAudit }
 ];
 
 export const GET_INVOLVED_LINKS: readonly NavLink[] = [

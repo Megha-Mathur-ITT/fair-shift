@@ -12,20 +12,26 @@ internal class NotificationInboxService : INotificationInboxService
     private const int MaxListedNotifications = 50;
 
     private readonly INotificationRepository _notificationRepository;
+    private readonly IShiftReminderService _shiftReminderService;
 
-    public NotificationInboxService(INotificationRepository notificationRepository)
+    public NotificationInboxService(
+        INotificationRepository notificationRepository,
+        IShiftReminderService shiftReminderService)
     {
         _notificationRepository = notificationRepository;
+        _shiftReminderService = shiftReminderService;
     }
 
     public async Task<IReadOnlyList<NotificationResponse>> GetMyNotificationsAsync(int userId)
     {
+        await _shiftReminderService.RaiseDueRemindersAsync(userId);
         var notifications = await _notificationRepository.GetLatestForUserAsync(userId, MaxListedNotifications);
         return notifications.Select(ToResponse).ToList();
     }
 
     public async Task<UnreadCountResponse> CountMyUnreadAsync(int userId)
     {
+        await _shiftReminderService.RaiseDueRemindersAsync(userId);
         return new UnreadCountResponse(await _notificationRepository.CountUnreadAsync(userId));
     }
 

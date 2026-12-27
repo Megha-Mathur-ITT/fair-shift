@@ -33,6 +33,9 @@ npm-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+backups/
+*.bak
+
 # Secrets / local env
 .env
 .env.local

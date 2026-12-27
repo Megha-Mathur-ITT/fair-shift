@@ -13,7 +13,9 @@
     <mat-progress-bar mode="indeterminate" />
   }
 
-  @if (!isLoading() && events().length === 0) {
+  @if (!isLoading() && loadError(); as message) {
+    <app-load-error-state [message]="message" (retry)="loadEvents()" />
+  } @else if (!isLoading() && events().length === 0) {
     <app-empty-state icon="event_note" title="No events yet" message="Create your first event to start adding shifts." />
   } @else {
     <table mat-table [dataSource]="events()" class="data-table">

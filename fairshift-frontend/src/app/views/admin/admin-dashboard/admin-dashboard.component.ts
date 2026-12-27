@@ -10,12 +10,13 @@ import { ReactivationRequestService } from '../../../services/reactivation-reque
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 
 const SECTION_DESCRIPTION_BY_PATH: Record<string, string> = {
-  [ROUTE_PATHS.adminUsers]: 'Activate or deactivate accounts, grant Admin access and event roles.',
+  [ROUTE_PATHS.adminUsers]: 'Activate or deactivate accounts and grant Admin access. Event roles stay read-only.',
   [ROUTE_PATHS.adminSkills]: 'Add, rename and retire the skills used by shifts and volunteers.',
-  [ROUTE_PATHS.adminRuleSettings]: 'Set max hours per day, rest gap and how long volunteers have to accept.',
+  [ROUTE_PATHS.adminRuleSettings]: 'Set max hours, rest gap, reminder lead time and accept-within hours.',
   [ROUTE_PATHS.adminReactivationRequests]: 'Approve or reject inactive users who ask to come back.',
   [ROUTE_PATHS.adminEventProposals]: 'Approve or reject event ideas from members.',
-  [ROUTE_PATHS.adminCrossEvent]: 'See coverage and hours across every event.'
+  [ROUTE_PATHS.adminCrossEvent]: 'See coverage and hours across every event.',
+  [ROUTE_PATHS.adminAudit]: 'Read the history of assignment actions. Filter by actor, action or date.'
 };
 
 @Component({

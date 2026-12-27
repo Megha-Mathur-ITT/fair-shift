@@ -9,8 +9,10 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { finalize } from 'rxjs';
 
 import { ToastService } from '../../../core/feedback/toast.service';
+import { apiErrorMessage } from '../../../core/http/api-error-message';
 import { RuleSettings } from '../../../core/models/rule-settings.models';
 import { RuleSettingsService } from '../../../services/rule-settings.service';
+import { LoadErrorStateComponent } from '../../../shared/load-error-state/load-error-state.component';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 
 const WHOLE_NUMBER = /^\d+$/;
@@ -69,6 +71,7 @@ const RULE_SETTING_FIELDS: readonly RuleSettingField[] = [
     MatIconModule,
     MatInputModule,
     MatProgressBarModule,
+    LoadErrorStateComponent,
     PageHeaderComponent
   ],
   templateUrl: './rule-settings.component.html',
@@ -82,6 +85,7 @@ export class RuleSettingsComponent {
   readonly fields = RULE_SETTING_FIELDS;
   readonly isLoading = signal(true);
   readonly isSaving = signal(false);
+  readonly loadError = signal<string | null>(null);
 
   readonly settingsForm = this.formBuilder.group({
     maxHoursPerDay: this.controlFor('maxHoursPerDay'),
@@ -91,13 +95,19 @@ export class RuleSettingsComponent {
   });
 
   constructor() {
+    this.loadSettings();
+  }
+
+  loadSettings(): void {
     this.settingsForm.disable();
+    this.isLoading.set(true);
+    this.loadError.set(null);
     this.ruleSettingsService
       .getRuleSettings()
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: settings => this.showSaved(settings),
-        error: error => this.toast.error(error)
+        error: error => this.loadError.set(apiErrorMessage(error))
       });
   }
 

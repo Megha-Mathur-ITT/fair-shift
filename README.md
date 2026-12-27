@@ -62,6 +62,8 @@ A person's role is set per event. The same person can coordinate one event and v
 - Set your weekly **availability** (which days and times you are free).
 - See **open shifts** in your events. A shift only appears if you are allowed to take it under all the rules
   listed below.
+- **My shifts**: accept or decline pending assignments and see hours this week.
+- A **shift reminder** in the notification bell when a confirmed shift starts within the reminder lead hours.
 
 ### Platform admin
 
@@ -72,6 +74,7 @@ A person's role is set per event. The same person can coordinate one event and v
 - **Reactivation requests**: approve or reject requests from deactivated users.
 - **Event proposals**: approve or reject new event ideas from members.
 - **Cross-event report**: coverage and hours across every event.
+- **Audit log**: read-only history of assignment actions, filterable by actor, action and date.
 
 ### Shift rules
 
@@ -85,14 +88,6 @@ Before a shift is shown to a volunteer, the app checks these rules:
 | No overlap        | The volunteer is not already booked at the same time                  |
 | Max hours per day | The volunteer does not go over the daily hour limit (default 8 hours) |
 | Minimum rest gap  | There is enough rest between two shifts (default 30 minutes)          |
-
-## Not built yet
-
-These parts are planned and already exist in the database design, but there are no screens or API
-endpoints for them yet:
-
-- Shift reminders for confirmed volunteers (the reminder lead hours setting).
-- Audit log page.
 
 ## How to run locally
 

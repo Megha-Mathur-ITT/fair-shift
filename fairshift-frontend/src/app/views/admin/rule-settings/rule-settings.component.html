@@ -1,5 +1,8 @@
 <app-page-header title="Rule settings" subtitle="Limits checked on every assignment" />
 
+@if (loadError(); as message) {
+  <app-load-error-state [message]="message" (retry)="loadSettings()" />
+} @else {
 <mat-card appearance="outlined" class="settings-card">
   @if (isLoading() || isSaving()) {
     <mat-progress-bar mode="indeterminate" />
@@ -34,3 +37,4 @@
     </form>
   </mat-card-content>
 </mat-card>
+}

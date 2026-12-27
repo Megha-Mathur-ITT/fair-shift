@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
 namespace FairShift.WebAPI.Extensions;
@@ -8,24 +9,31 @@ public static class OpenApiExtensions
 
     public static IServiceCollection AddOpenApiWithJwt(this IServiceCollection services)
     {
-        return services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+        services.AddOpenApi(options =>
         {
-            document.Components ??= new OpenApiComponents();
-            document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
-            document.Components.SecuritySchemes[BearerSchemeName] = new OpenApiSecurityScheme
+            options.AddDocumentTransformer((document, _, _) =>
             {
-                Type = SecuritySchemeType.Http,
-                Scheme = "bearer",
-                BearerFormat = "JWT",
-                Description = "Paste the token from POST /api/auth/login."
-            };
-            document.Security ??= [];
-            document.Security.Add(new OpenApiSecurityRequirement
-            {
-                [new OpenApiSecuritySchemeReference(BearerSchemeName, document)] = []
+                document.Components ??= new OpenApiComponents();
+                document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+                document.Components.SecuritySchemes[BearerSchemeName] = new OpenApiSecurityScheme
+                {
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
+                    Description = "Paste the token from POST /api/auth/login."
+                };
+                document.Security ??= [];
+                document.Security.Add(new OpenApiSecurityRequirement
+                {
+                    [new OpenApiSecuritySchemeReference(BearerSchemeName, document)] = []
+                });
+                document.Info.Description =
+                    "FairShift volunteer shift planner. Log in with POST /api/auth/login, then paste the token.";
+                return Task.CompletedTask;
             });
-            return Task.CompletedTask;
-        }));
+            options.AddOperationTransformer<OpenApiExamples>();
+        });
+        return services;
     }
 
     public static WebApplication UseSwaggerUiWithJwt(this WebApplication app)

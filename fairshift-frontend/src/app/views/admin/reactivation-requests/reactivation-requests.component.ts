@@ -8,10 +8,12 @@ import { MatTableModule } from '@angular/material/table';
 import { filter, finalize, Observable, switchMap } from 'rxjs';
 
 import { ToastService } from '../../../core/feedback/toast.service';
+import { apiErrorMessage } from '../../../core/http/api-error-message';
 import { ReactivationRequest } from '../../../core/models/reactivation.models';
 import { ReactivationRequestService } from '../../../services/reactivation-request.service';
 import { openConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { LoadErrorStateComponent } from '../../../shared/load-error-state/load-error-state.component';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 
 @Component({
@@ -23,6 +25,7 @@ import { PageHeaderComponent } from '../../../shared/page-header/page-header.com
     MatProgressBarModule,
     MatTableModule,
     EmptyStateComponent,
+    LoadErrorStateComponent,
     PageHeaderComponent
   ],
   templateUrl: './reactivation-requests.component.html'
@@ -35,14 +38,21 @@ export class ReactivationRequestsComponent {
   readonly displayedColumns = ['user', 'message', 'requestedAt', 'actions'];
   readonly requests = signal<ReactivationRequest[]>([]);
   readonly isLoading = signal(true);
+  readonly loadError = signal<string | null>(null);
 
   constructor() {
+    this.loadRequests();
+  }
+
+  loadRequests(): void {
+    this.isLoading.set(true);
+    this.loadError.set(null);
     this.reactivationRequestService
       .listPendingRequests()
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: requests => this.requests.set(requests),
-        error: error => this.toast.error(error)
+        error: error => this.loadError.set(apiErrorMessage(error))
       });
   }
 

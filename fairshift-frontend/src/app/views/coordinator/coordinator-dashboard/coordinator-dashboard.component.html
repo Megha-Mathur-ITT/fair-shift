@@ -11,6 +11,8 @@
 
 @if (isLoading()) {
   <mat-progress-bar mode="indeterminate" />
+} @else if (loadError()) {
+  <app-load-error-state [message]="loadError()!" (retry)="loadDashboard()" />
 } @else if (tiles().length === 0) {
   <app-empty-state icon="event_note" title="No events yet" message="Events you coordinate will appear here." />
 } @else {

@@ -16,4 +16,7 @@ public static class NotificationMessages
     public const string UnderstaffedTitle = "Shift is understaffed";
     public const string UnderstaffedBody =
         "{0} ({1}) starts at {2:ddd d MMM, HH:mm} with {3} of {4} places filled.";
+    public const string ReminderTitle = "Shift reminder";
+    public const string ReminderBody =
+        "{0} ({1}) starts at {2:ddd d MMM, HH:mm}. Please be ready.";
 }
