@@ -10,13 +10,8 @@ internal class LeastLoadedStrategy : IMatchingStrategy
     public IReadOnlyList<User> Rank(RankingContext context)
     {
         return context.Volunteers
-            .OrderBy(volunteer => HoursOf(context, volunteer.Id))
+            .OrderBy(context.HoursOf)
             .ThenBy(volunteer => volunteer.Name)
             .ToList();
-    }
-
-    private static double HoursOf(RankingContext context, int volunteerId)
-    {
-        return context.HoursInEventByVolunteerId.GetValueOrDefault(volunteerId);
     }
 }

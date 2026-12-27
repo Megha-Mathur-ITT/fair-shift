@@ -119,7 +119,7 @@ internal class AutoAssignService : IAutoAssignService
     {
         var volunteerIds = volunteers.Select(volunteer => volunteer.Id).ToList();
         var assignments = await _assignmentRepository.GetActiveForVolunteersAsync(volunteerIds);
-        return EventHours.ByVolunteer(assignments, eventId);
+        return EventHours.ByVolunteer(volunteerIds, assignments, eventId);
     }
 
     private async Task<IReadOnlyList<string>> RuleFailuresAsync(Shift shift, User volunteer)

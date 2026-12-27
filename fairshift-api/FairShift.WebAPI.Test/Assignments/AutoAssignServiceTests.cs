@@ -1,5 +1,3 @@
-using FairShift.WebAPI.Common.Constants;
-using FairShift.WebAPI.Common.Exceptions;
 using FairShift.WebAPI.Repository.Enums;
 using FairShift.WebAPI.Service.Services.Assignments;
 using FairShift.WebAPI.Service.Services.Audit;
@@ -72,15 +70,56 @@ public class AutoAssignServiceTests
     }
 
     [Fact]
-    public async Task SkillPriority_IsRejectedUntilThatStrategyIsEnabled()
+    public async Task S27_SkillPriority_AssignsTheVolunteerWithTheRequiredSkillFirst()
     {
         _scenario.TechFest.MatchingStrategy = MatchingStrategyType.SkillPriority;
-        _scenario.AddShift(1, "Registration Desk AM", 9, 13, Registration);
+        var morningDesk = _scenario.AddShift(1, "Registration Desk AM", 9, 13, Registration, headcount: 1);
+        var firstAidDesk = _scenario.AddShift(2, "First-aid Desk", 14, 18, FirstAid, headcount: 1);
+        var priya = _scenario.AddVolunteer(PriyaId, "Priya Nair", FirstAid);
+        _scenario.AddVolunteer(RahulId, "Rahul Sharma", Registration);
+        _scenario.Hold(morningDesk, priya);
 
-        var exception = await Assert.ThrowsAsync<BusinessRuleException>(
-            () => Service().AutoAssignAsync(_scenario.TechFest.Id, KaranId));
+        var result = await Service().AutoAssignAsync(_scenario.TechFest.Id, KaranId);
 
-        Assert.Equal(ErrorCodes.MatchingStrategyNotEnabled, exception.ErrorCode);
+        Assert.Equal(PriyaId, Assert.Single(firstAidDesk.Assignments).VolunteerId);
+        Assert.Equal(0, result.Rejected);
+        Assert.DoesNotContain(result.Failures, failure => failure.VolunteerId == RahulId);
+    }
+
+    [Fact]
+    public async Task S28_FairnessBalanced_AssignsTheVolunteerWithFewerEventHours()
+    {
+        _scenario.TechFest.MatchingStrategy = MatchingStrategyType.FairnessBalanced;
+        var morningDesk = _scenario.AddShift(1, "Registration Desk AM", 9, 13, Registration, headcount: 1);
+        var afternoonDesk = _scenario.AddShift(2, "Registration Desk PM", 14, 18, Registration, headcount: 1);
+        var priya = _scenario.AddVolunteer(PriyaId, "Priya Nair", Registration);
+        _scenario.AddVolunteer(AnuId, "Anu Shah", Registration);
+        _scenario.AddVolunteer(RahulId, "Rahul Sharma", Registration);
+        _scenario.Hold(morningDesk, priya);
+
+        var result = await Service().AutoAssignAsync(_scenario.TechFest.Id, KaranId);
+
+        Assert.Equal(1, result.Assigned);
+        Assert.Equal(0, result.UnfilledShifts);
+        Assert.Empty(result.Unfilled);
+        Assert.Equal(AnuId, Assert.Single(afternoonDesk.Assignments).VolunteerId);
+    }
+
+    [Theory]
+    [InlineData(MatchingStrategyType.LeastLoaded)]
+    [InlineData(MatchingStrategyType.SkillPriority)]
+    [InlineData(MatchingStrategyType.FairnessBalanced)]
+    public async Task AutoAssign_FillsOpenPlacesForEveryMatchingStrategy(MatchingStrategyType strategy)
+    {
+        _scenario.TechFest.MatchingStrategy = strategy;
+        var desk = _scenario.AddShift(1, "Registration Desk AM", 9, 13, Registration, headcount: 1);
+        _scenario.AddVolunteer(AnuId, "Anu Shah", Registration);
+
+        var result = await Service().AutoAssignAsync(_scenario.TechFest.Id, KaranId);
+
+        Assert.Equal(1, result.Assigned);
+        Assert.Equal(AnuId, Assert.Single(desk.Assignments).VolunteerId);
+        Assert.Empty(result.Unfilled);
     }
 
     private AutoAssignService Service()
@@ -100,7 +139,12 @@ public class AutoAssignServiceTests
         return new AutoAssignService(
             expiry,
             new EventLifecycle(_scenario.EventRepository, timeProvider),
-            new MatchingStrategyFactory([new LeastLoadedStrategy()]),
+            new MatchingStrategyFactory(
+            [
+                new LeastLoadedStrategy(),
+                new SkillPriorityStrategy(),
+                new FairnessBalancedStrategy()
+            ]),
             _scenario.ShiftRepository,
             _scenario.UserRepository,
             _scenario.AssignmentRepository,
