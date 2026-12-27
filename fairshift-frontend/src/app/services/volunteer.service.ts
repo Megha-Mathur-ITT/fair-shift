@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { MyShifts } from '../core/models/assignment.models';
 import { AvailabilityWindow, OpenShift } from '../core/models/volunteer.models';
 import { environment } from '../../environments/environment';
 
@@ -20,5 +21,9 @@ export class VolunteerService {
 
   listMyOpenShifts(): Observable<OpenShift[]> {
     return this.http.get<OpenShift[]>(`${this.myVolunteerUrl}/open-shifts`);
+  }
+
+  listMyShifts(): Observable<MyShifts> {
+    return this.http.get<MyShifts>(`${this.myVolunteerUrl}/shifts`);
   }
 }

@@ -6,4 +6,6 @@ internal interface IAssignmentNotifier
 {
     Task NotifyAssignedAsync(Assignment assignment);
     Task NotifyRemovedAsync(Assignment assignment);
+    Task NotifyDeclinedAsync(Assignment assignment);
+    Task NotifyExpiredAsync(Assignment assignment);
 }

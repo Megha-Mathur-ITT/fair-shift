@@ -7,13 +7,16 @@ public class EventRouteResolver
 {
     private readonly IShiftRepository _shiftRepository;
     private readonly IEventJoinRequestRepository _eventJoinRequestRepository;
+    private readonly IAssignmentRepository _assignmentRepository;
 
     public EventRouteResolver(
         IShiftRepository shiftRepository,
-        IEventJoinRequestRepository eventJoinRequestRepository)
+        IEventJoinRequestRepository eventJoinRequestRepository,
+        IAssignmentRepository assignmentRepository)
     {
         _shiftRepository = shiftRepository;
         _eventJoinRequestRepository = eventJoinRequestRepository;
+        _assignmentRepository = assignmentRepository;
     }
 
     public async Task<int?> FindEventIdAsync(object? resource)
@@ -30,8 +33,12 @@ public class EventRouteResolver
         {
             return await _shiftRepository.FindEventIdAsync(shiftId);
         }
-        return TryReadRouteId(httpContext, RouteParameters.JoinRequestId, out var joinRequestId)
-            ? await _eventJoinRequestRepository.FindEventIdAsync(joinRequestId)
+        if (TryReadRouteId(httpContext, RouteParameters.JoinRequestId, out var joinRequestId))
+        {
+            return await _eventJoinRequestRepository.FindEventIdAsync(joinRequestId);
+        }
+        return TryReadRouteId(httpContext, RouteParameters.AssignmentId, out var assignmentId)
+            ? await _assignmentRepository.FindEventIdAsync(assignmentId)
             : null;
     }
 

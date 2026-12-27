@@ -33,7 +33,9 @@ public class EventCoordinatorHandlerTests
         joinRequestRepository.SavedRequests.Add(new EventJoinRequest { Id = TechFestJoinRequestId, EventId = TechFestId });
 
         _handler = new EventCoordinatorHandler(
-            memberRepository, new EventRouteResolver(shiftRepository, joinRequestRepository));
+            memberRepository,
+            new EventRouteResolver(
+                shiftRepository, joinRequestRepository, new InMemoryAssignmentRepository(shiftRepository)));
     }
 
     [Fact]

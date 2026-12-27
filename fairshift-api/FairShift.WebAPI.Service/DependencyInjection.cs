@@ -10,6 +10,7 @@ using FairShift.WebAPI.Service.Services.RuleSettings;
 using FairShift.WebAPI.Service.Services.Security;
 using FairShift.WebAPI.Service.Services.Shifts;
 using FairShift.WebAPI.Service.Services.Skills;
+using FairShift.WebAPI.Service.Services.Strategies;
 using FairShift.WebAPI.Service.Services.Users;
 using FairShift.WebAPI.Service.Services.Volunteers;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,6 +40,7 @@ public static class DependencyInjection
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IAvailabilityService, AvailabilityService>();
         services.AddScoped<IOpenShiftService, OpenShiftService>();
+        services.AddScoped<IMyShiftsService, MyShiftsService>();
         services.AddScoped<IChangeableShiftFinder, ChangeableShiftFinder>();
         services.AddAssignmentRules();
         services.AddAssignments();
@@ -51,8 +53,13 @@ public static class DependencyInjection
     {
         services.AddScoped<IAssignmentEligibilityChecker, AssignmentEligibilityChecker>();
         services.AddScoped<IAssignmentNotifier, AssignmentNotifier>();
+        services.AddScoped<IPendingAssignmentExpiry, PendingAssignmentExpiry>();
+        services.AddScoped<IPendingAssignmentWriter, PendingAssignmentWriter>();
         services.AddScoped<IAssignmentService, AssignmentService>();
         services.AddScoped<IAssignmentCandidateService, AssignmentCandidateService>();
+        services.AddScoped<IAutoAssignService, AutoAssignService>();
+        services.AddSingleton<IMatchingStrategy, LeastLoadedStrategy>();
+        services.AddSingleton<IMatchingStrategyFactory, MatchingStrategyFactory>();
     }
 
     private static void AddNotificationsAndAudit(this IServiceCollection services)

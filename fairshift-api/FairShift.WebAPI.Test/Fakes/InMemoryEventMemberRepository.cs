@@ -20,6 +20,12 @@ internal class InMemoryEventMemberRepository : IEventMemberRepository
     public Task<EventMember?> FindByEventAndUserAsync(int eventId, int userId) =>
         Task.FromResult(SavedMembers.FirstOrDefault(member => member.EventId == eventId && member.UserId == userId));
 
+    public Task<List<int>> GetUserIdsWithRoleAsync(int eventId, EventRole role) =>
+        Task.FromResult(SavedMembers
+            .Where(member => member.EventId == eventId && member.Role == role)
+            .Select(member => member.UserId)
+            .ToList());
+
     public void Add(EventMember member) => _pendingAdds.Add(member);
 
     public Task SaveChangesAsync()

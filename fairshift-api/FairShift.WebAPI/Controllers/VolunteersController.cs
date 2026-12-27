@@ -14,11 +14,16 @@ public class VolunteersController : ControllerBase
 {
     private readonly IAvailabilityService _availabilityService;
     private readonly IOpenShiftService _openShiftService;
+    private readonly IMyShiftsService _myShiftsService;
 
-    public VolunteersController(IAvailabilityService availabilityService, IOpenShiftService openShiftService)
+    public VolunteersController(
+        IAvailabilityService availabilityService,
+        IOpenShiftService openShiftService,
+        IMyShiftsService myShiftsService)
     {
         _availabilityService = availabilityService;
         _openShiftService = openShiftService;
+        _myShiftsService = myShiftsService;
     }
 
     [HttpGet("availability")]
@@ -37,5 +42,11 @@ public class VolunteersController : ControllerBase
     public Task<IReadOnlyList<OpenShiftResponse>> GetMyOpenShifts()
     {
         return _openShiftService.GetOpenShiftsAsync(User.GetUserId());
+    }
+
+    [HttpGet("shifts")]
+    public Task<MyShiftsResponse> GetMyShifts()
+    {
+        return _myShiftsService.GetMyShiftsAsync(User.GetUserId());
     }
 }

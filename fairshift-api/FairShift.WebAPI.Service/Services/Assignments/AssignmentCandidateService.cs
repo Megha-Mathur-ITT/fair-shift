@@ -12,21 +12,25 @@ internal class AssignmentCandidateService : IAssignmentCandidateService
     private readonly IUserRepository _userRepository;
     private readonly IProposedAssignmentBuilder _proposedAssignmentBuilder;
     private readonly IRuleEngine _ruleEngine;
+    private readonly IPendingAssignmentExpiry _pendingAssignmentExpiry;
 
     public AssignmentCandidateService(
         IShiftRepository shiftRepository,
         IUserRepository userRepository,
         IProposedAssignmentBuilder proposedAssignmentBuilder,
-        IRuleEngine ruleEngine)
+        IRuleEngine ruleEngine,
+        IPendingAssignmentExpiry pendingAssignmentExpiry)
     {
         _shiftRepository = shiftRepository;
         _userRepository = userRepository;
         _proposedAssignmentBuilder = proposedAssignmentBuilder;
         _ruleEngine = ruleEngine;
+        _pendingAssignmentExpiry = pendingAssignmentExpiry;
     }
 
     public async Task<IReadOnlyList<AssignmentCandidateResponse>> GetCandidatesAsync(int shiftId)
     {
+        await _pendingAssignmentExpiry.ExpireOverdueAsync();
         var shift = await _shiftRepository.FindByIdAsync(shiftId)
             ?? throw new NotFoundException(string.Format(ResponseMessages.ShiftNotFound, shiftId));
         var volunteers = (await _userRepository.GetActiveVolunteersOfEventAsync(shift.EventId))

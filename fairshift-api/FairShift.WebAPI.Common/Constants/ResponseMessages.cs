@@ -76,4 +76,11 @@ public static class ResponseMessages
     public const string ShiftStartedVolunteersLocked =
         "Shift {0} has already started, so its volunteers can no longer be changed.";
     public const string NotificationNotFound = "Notification {0} was not found.";
+    public const string AssignmentNotFoundById = "Assignment {0} was not found.";
+    public const string AssignmentNotYours = "You can only respond to your own assignments.";
+    public const string AssignmentNotPending = "This assignment is no longer waiting for a response.";
+    public const string AssignmentDeadlinePassed =
+        "The response deadline for {0} has passed. The place has been reopened.";
+    public const string MatchingStrategyNotEnabled =
+        "The {0} matching strategy is not enabled yet. Choose Least loaded to auto-assign.";
 }

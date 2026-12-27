@@ -65,6 +65,7 @@ public class AssignmentCandidateServiceTests
             _scenario.ShiftRepository,
             _scenario.UserRepository,
             _scenario.ProposedAssignmentBuilder(timeProvider),
-            AssignmentRules.CreateEngine());
+            AssignmentRules.CreateEngine(),
+            TestAssignmentExpiry.Create(_scenario.AssignmentRepository, _scenario.MemberRepository, timeProvider));
     }
 }

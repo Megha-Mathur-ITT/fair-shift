@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { Assignment, AssignmentCandidate } from '../core/models/assignment.models';
+import { Assignment, AssignmentCandidate, AutoAssignResult } from '../core/models/assignment.models';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -26,7 +26,23 @@ export class AssignmentService {
     return this.http.post<Assignment>(`${this.shiftUrl(shiftId)}/apply`, {});
   }
 
+  acceptAssignment(assignmentId: number): Observable<Assignment> {
+    return this.http.post<Assignment>(`${this.assignmentUrl(assignmentId)}/accept`, {});
+  }
+
+  declineAssignment(assignmentId: number): Observable<void> {
+    return this.http.post<void>(`${this.assignmentUrl(assignmentId)}/decline`, {});
+  }
+
+  autoAssign(eventId: number): Observable<AutoAssignResult> {
+    return this.http.post<AutoAssignResult>(`${this.apiBaseUrl}/events/${eventId}/assignments/auto`, {});
+  }
+
   private shiftUrl(shiftId: number): string {
     return `${this.apiBaseUrl}/shifts/${shiftId}`;
+  }
+
+  private assignmentUrl(assignmentId: number): string {
+    return `${this.apiBaseUrl}/assignments/${assignmentId}`;
   }
 }

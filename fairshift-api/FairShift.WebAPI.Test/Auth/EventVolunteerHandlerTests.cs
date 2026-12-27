@@ -28,7 +28,9 @@ public class EventVolunteerHandlerTests
         var joinRequestRepository = new InMemoryEventJoinRequestRepository(eventRepository, new InMemoryUserRepository());
 
         _handler = new EventVolunteerHandler(
-            memberRepository, new EventRouteResolver(shiftRepository, joinRequestRepository));
+            memberRepository,
+            new EventRouteResolver(
+                shiftRepository, joinRequestRepository, new InMemoryAssignmentRepository(shiftRepository)));
     }
 
     [Theory]

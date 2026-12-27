@@ -13,6 +13,7 @@ internal class OpenShiftService : IOpenShiftService
     private readonly IEventLifecycle _eventLifecycle;
     private readonly IProposedAssignmentBuilder _proposedAssignmentBuilder;
     private readonly IRuleEngine _ruleEngine;
+    private readonly IPendingAssignmentExpiry _pendingAssignmentExpiry;
     private readonly TimeProvider _timeProvider;
 
     public OpenShiftService(
@@ -20,17 +21,20 @@ internal class OpenShiftService : IOpenShiftService
         IEventLifecycle eventLifecycle,
         IProposedAssignmentBuilder proposedAssignmentBuilder,
         IRuleEngine ruleEngine,
+        IPendingAssignmentExpiry pendingAssignmentExpiry,
         TimeProvider timeProvider)
     {
         _shiftRepository = shiftRepository;
         _eventLifecycle = eventLifecycle;
         _proposedAssignmentBuilder = proposedAssignmentBuilder;
         _ruleEngine = ruleEngine;
+        _pendingAssignmentExpiry = pendingAssignmentExpiry;
         _timeProvider = timeProvider;
     }
 
     public async Task<IReadOnlyList<OpenShiftResponse>> GetOpenShiftsAsync(int volunteerId)
     {
+        await _pendingAssignmentExpiry.ExpireOverdueAsync();
         var candidateShifts = await FindCandidateShiftsAsync(volunteerId);
         if (candidateShifts.Count == 0)
         {

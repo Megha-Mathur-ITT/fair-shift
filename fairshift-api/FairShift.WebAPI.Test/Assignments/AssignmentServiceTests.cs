@@ -195,6 +195,71 @@ public class AssignmentServiceTests
     }
 
     [Fact]
+    public async Task S39_AcceptBeforeTheDeadline_BecomesConfirmed()
+    {
+        var registrationDesk = _scenario.AddShift(1, "Registration Desk AM", 9, 13, Registration);
+        var pending = await Service().AssignAsync(registrationDesk.Id, RahulId, KaranId);
+
+        var accepted = await Service().AcceptAsync(pending.AssignmentId, RahulId);
+
+        Assert.Equal(AssignmentStatus.Confirmed, accepted.Status);
+        Assert.Equal(AssignmentStatus.Confirmed, Assert.Single(registrationDesk.Assignments).Status);
+        Assert.NotNull(registrationDesk.Assignments.Single().RespondedAt);
+        Assert.Contains(_auditLogRepository.SavedLogs, log => log.Action == AuditActions.AssignmentAccepted);
+    }
+
+    [Fact]
+    public async Task S40_DeclineBeforeTheDeadline_ReopensThePlaceAndNotifiesTheCoordinator()
+    {
+        var firstAidDesk = _scenario.AddShift(1, "First-aid Desk", 9, 13, FirstAid, headcount: 1);
+        _scenario.MemberRepository.SavedMembers.Add(new EventMember
+        {
+            EventId = _scenario.TechFest.Id,
+            UserId = KaranId,
+            Role = EventRole.Coordinator
+        });
+        var pending = await Service().AssignAsync(firstAidDesk.Id, PriyaId, KaranId);
+
+        await Service().DeclineAsync(pending.AssignmentId, PriyaId);
+        var replacement = await Service().AssignAsync(firstAidDesk.Id, PriyaId, KaranId);
+
+        Assert.Equal(AssignmentStatus.Declined, firstAidDesk.Assignments.Single(a => a.Status == AssignmentStatus.Declined).Status);
+        Assert.Equal(AssignmentStatus.Pending, replacement.Status);
+        Assert.Contains(
+            _notificationRepository.SavedNotifications,
+            notification => notification.UserId == KaranId && notification.Type == NotificationType.DeclinedOrRemoved);
+    }
+
+    [Fact]
+    public async Task S54_PendingPastTheDeadline_ExpiresAndReopensThePlace()
+    {
+        var registrationDesk = _scenario.AddShift(1, "Registration Desk AM", 9, 13, Registration, headcount: 1);
+        var overdue = _scenario.Hold(registrationDesk, _rahul, AssignmentStatus.Pending);
+        overdue.ResponseDeadline = FixedTimeProvider.DefaultNow.UtcDateTime.AddHours(-1);
+
+        var nextAssignment = await Service().AssignAsync(registrationDesk.Id, RahulId, KaranId);
+
+        Assert.Equal(AssignmentStatus.Expired, overdue.Status);
+        Assert.Equal(AssignmentStatus.Pending, nextAssignment.Status);
+        Assert.Contains(
+            _notificationRepository.SavedNotifications,
+            notification => notification.UserId == RahulId && notification.Type == NotificationType.AssignmentExpired);
+    }
+
+    [Fact]
+    public async Task AcceptAfterTheDeadline_IsRejectedAndThePlaceReopens()
+    {
+        var registrationDesk = _scenario.AddShift(1, "Registration Desk AM", 9, 13, Registration);
+        var overdue = _scenario.Hold(registrationDesk, _rahul, AssignmentStatus.Pending);
+        overdue.ResponseDeadline = FixedTimeProvider.DefaultNow.UtcDateTime.AddHours(-1);
+
+        var exception = await Assert.ThrowsAsync<ConflictException>(() => Service().AcceptAsync(overdue.Id, RahulId));
+
+        Assert.Equal(ErrorCodes.AssignmentNotPending, exception.ErrorCode);
+        Assert.Equal(AssignmentStatus.Expired, overdue.Status);
+    }
+
+    [Fact]
     public async Task S37_ApplyWhenEveryRulePasses_IsConfirmedStraightAway()
     {
         var registrationDesk = _scenario.AddShift(1, "Registration Desk AM", 9, 13, Registration);
@@ -232,13 +297,22 @@ public class AssignmentServiceTests
             AssignmentRules.CreateEngine());
         var notificationService = new NotificationService(
             _notificationRepository, timeProvider, NullLogger<NotificationService>.Instance);
-
-        return new AssignmentService(
-            new ChangeableShiftFinder(_scenario.ShiftRepository, eventLifecycle),
-            eligibilityChecker,
+        var notifier = new AssignmentNotifier(notificationService, _scenario.MemberRepository, timeProvider);
+        var expiry = new PendingAssignmentExpiry(_scenario.AssignmentRepository, notifier, timeProvider);
+        var writer = new PendingAssignmentWriter(
             _scenario.AssignmentRepository,
             _scenario.RuleSettingsService(timeProvider),
-            new AssignmentNotifier(notificationService, timeProvider),
+            notifier,
+            new AuditTrail(_auditLogRepository, timeProvider),
+            timeProvider);
+
+        return new AssignmentService(
+            expiry,
+            new ChangeableShiftFinder(_scenario.ShiftRepository, eventLifecycle),
+            eligibilityChecker,
+            writer,
+            _scenario.AssignmentRepository,
+            notifier,
             new AuditTrail(_auditLogRepository, timeProvider),
             timeProvider);
     }

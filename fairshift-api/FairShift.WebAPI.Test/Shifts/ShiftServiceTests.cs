@@ -296,6 +296,7 @@ public class ShiftServiceTests
             eventLifecycle,
             new ChangeableShiftFinder(_shiftRepository, eventLifecycle),
             new AssignmentConflictFinder(assignmentRepository, proposedAssignmentBuilder, AssignmentRules.CreateEngine()),
+            TestAssignmentExpiry.Create(assignmentRepository, new InMemoryEventMemberRepository(), timeProvider),
             timeProvider);
     }
 

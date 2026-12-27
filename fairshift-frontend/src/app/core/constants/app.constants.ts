@@ -23,6 +23,7 @@ export const ROUTE_SEGMENTS = {
   events: 'events',
   shifts: 'shifts',
   openShifts: 'open-shifts',
+  myShifts: 'my-shifts',
   profile: 'profile'
 } as const;
 
@@ -48,6 +49,7 @@ export const ROUTE_PATHS = {
   coordinatorEvents: `/${ROUTE_SEGMENTS.coordinator}/${ROUTE_SEGMENTS.events}`,
   volunteer: `/${ROUTE_SEGMENTS.volunteer}`,
   volunteerOpenShifts: `/${ROUTE_SEGMENTS.volunteer}/${ROUTE_SEGMENTS.openShifts}`,
+  volunteerMyShifts: `/${ROUTE_SEGMENTS.volunteer}/${ROUTE_SEGMENTS.myShifts}`,
   volunteerProfile: `/${ROUTE_SEGMENTS.volunteer}/${ROUTE_SEGMENTS.profile}`
 } as const;
 
@@ -86,7 +88,8 @@ export const NAV_LINKS_BY_ROLE: Record<AppRole, readonly NavLink[]> = {
   ],
   volunteer: [
     { label: 'Volunteer', icon: 'volunteer_activism', path: HOME_PATH_BY_ROLE.volunteer, exact: true },
-    { label: 'Open shifts', icon: 'event_available', path: ROUTE_PATHS.volunteerOpenShifts },
+    { label: 'My shifts', icon: 'event_available', path: ROUTE_PATHS.volunteerMyShifts },
+    { label: 'Open shifts', icon: 'event', path: ROUTE_PATHS.volunteerOpenShifts },
     { label: 'My profile', icon: 'person', path: ROUTE_PATHS.volunteerProfile }
   ]
 };

@@ -18,6 +18,7 @@ internal class ShiftService : IShiftService
     private readonly IEventLifecycle _eventLifecycle;
     private readonly IChangeableShiftFinder _changeableShiftFinder;
     private readonly IAssignmentConflictFinder _conflictFinder;
+    private readonly IPendingAssignmentExpiry _pendingAssignmentExpiry;
     private readonly TimeProvider _timeProvider;
 
     public ShiftService(
@@ -26,6 +27,7 @@ internal class ShiftService : IShiftService
         IEventLifecycle eventLifecycle,
         IChangeableShiftFinder changeableShiftFinder,
         IAssignmentConflictFinder conflictFinder,
+        IPendingAssignmentExpiry pendingAssignmentExpiry,
         TimeProvider timeProvider)
     {
         _shiftRepository = shiftRepository;
@@ -33,11 +35,13 @@ internal class ShiftService : IShiftService
         _eventLifecycle = eventLifecycle;
         _changeableShiftFinder = changeableShiftFinder;
         _conflictFinder = conflictFinder;
+        _pendingAssignmentExpiry = pendingAssignmentExpiry;
         _timeProvider = timeProvider;
     }
 
     public async Task<IReadOnlyList<ShiftResponse>> GetShiftsAsync(int eventId)
     {
+        await _pendingAssignmentExpiry.ExpireOverdueAsync();
         await _eventLifecycle.GetCurrentAsync(eventId);
         var shifts = await _shiftRepository.GetByEventAsync(eventId);
         return shifts.Select(ShiftMappings.ToResponse).ToList();
@@ -45,6 +49,7 @@ internal class ShiftService : IShiftService
 
     public async Task<ShiftDetailResponse> GetShiftAsync(int shiftId)
     {
+        await _pendingAssignmentExpiry.ExpireOverdueAsync();
         var shift = await _shiftRepository.FindByIdAsync(shiftId)
             ?? throw new NotFoundException(string.Format(ResponseMessages.ShiftNotFound, shiftId));
         await _eventLifecycle.RefreshStatusesAsync([shift.Event]);
@@ -76,6 +81,7 @@ internal class ShiftService : IShiftService
 
     public async Task<ShiftUpdateResponse> UpdateShiftAsync(int shiftId, SaveShiftRequest request)
     {
+        await _pendingAssignmentExpiry.ExpireOverdueAsync();
         var shift = await _changeableShiftFinder.GetChangeableAsync(shiftId);
         ShiftScheduleValidator.EnsureValid(request, shift.Event);
 

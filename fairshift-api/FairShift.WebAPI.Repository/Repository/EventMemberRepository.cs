@@ -31,6 +31,14 @@ internal class EventMemberRepository : IEventMemberRepository
             member.EventId == eventId && member.UserId == userId);
     }
 
+    public Task<List<int>> GetUserIdsWithRoleAsync(int eventId, EventRole role)
+    {
+        return _dbContext.EventMembers
+            .Where(member => member.EventId == eventId && member.Role == role)
+            .Select(member => member.UserId)
+            .ToListAsync();
+    }
+
     public void Add(EventMember member)
     {
         _dbContext.EventMembers.Add(member);

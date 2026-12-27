@@ -29,3 +29,44 @@ export interface AssignmentCandidate {
   /** Every failing assignment rule; empty when the volunteer can be assigned. */
   reasons: string[];
 }
+
+export interface MyShift {
+  assignmentId: number;
+  shiftId: number;
+  eventId: number;
+  eventTitle: string;
+  title: string;
+  startTime: string;
+  endTime: string;
+  requiredSkillName: string | null;
+  status: AssignmentStatus;
+  responseDeadline: string | null;
+  hours: number;
+}
+
+export interface MyShifts {
+  hoursThisWeek: number;
+  shifts: MyShift[];
+}
+
+export interface AutoAssignFailure {
+  shiftId: number;
+  shiftTitle: string;
+  volunteerId: number;
+  volunteerName: string;
+  reasons: string[];
+}
+
+export interface UnfilledShift {
+  shiftId: number;
+  title: string;
+  openPlaces: number;
+}
+
+export interface AutoAssignResult {
+  assigned: number;
+  rejected: number;
+  unfilledShifts: number;
+  unfilled: UnfilledShift[];
+  failures: AutoAssignFailure[];
+}
