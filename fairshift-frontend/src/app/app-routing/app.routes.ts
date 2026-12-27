@@ -48,6 +48,12 @@ const adminRoutes: Routes = [
     title: 'Event proposals | FairShift',
     loadComponent: () => import('../views/admin/event-proposals/event-proposals.component')
       .then(m => m.EventProposalsComponent)
+  },
+  {
+    path: ROUTE_SEGMENTS.crossEvent,
+    title: 'Cross-event report | FairShift',
+    loadComponent: () => import('../views/admin/cross-event-report/cross-event-report.component')
+      .then(m => m.CrossEventReportComponent)
   }
 ];
 
@@ -69,6 +75,18 @@ const coordinatorRoutes: Routes = [
     title: 'Event | FairShift',
     loadComponent: () => import('../views/coordinator/event-detail/event-detail.component')
       .then(m => m.EventDetailComponent)
+  },
+  {
+    path: `${ROUTE_SEGMENTS.events}/:${EVENT_ID_ROUTE_PARAM}/${ROUTE_SEGMENTS.coverage}`,
+    title: 'Coverage | FairShift',
+    loadComponent: () => import('../views/coordinator/coverage/coverage.component')
+      .then(m => m.CoverageComponent)
+  },
+  {
+    path: `${ROUTE_SEGMENTS.events}/:${EVENT_ID_ROUTE_PARAM}/${ROUTE_SEGMENTS.hours}`,
+    title: 'Hours report | FairShift',
+    loadComponent: () => import('../views/coordinator/hours-report/hours-report.component')
+      .then(m => m.HoursReportComponent)
   },
   {
     path: `${ROUTE_SEGMENTS.shifts}/:${SHIFT_ID_ROUTE_PARAM}`,

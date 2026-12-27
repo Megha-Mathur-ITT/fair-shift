@@ -22,6 +22,9 @@ export const ROUTE_SEGMENTS = {
   eventProposals: 'event-proposals',
   events: 'events',
   shifts: 'shifts',
+  coverage: 'coverage',
+  hours: 'hours',
+  crossEvent: 'cross-event',
   openShifts: 'open-shifts',
   myShifts: 'my-shifts',
   profile: 'profile'
@@ -45,6 +48,7 @@ export const ROUTE_PATHS = {
   adminRuleSettings: `/${ROUTE_SEGMENTS.admin}/${ROUTE_SEGMENTS.ruleSettings}`,
   adminReactivationRequests: `/${ROUTE_SEGMENTS.admin}/${ROUTE_SEGMENTS.reactivationRequests}`,
   adminEventProposals: `/${ROUTE_SEGMENTS.admin}/${ROUTE_SEGMENTS.eventProposals}`,
+  adminCrossEvent: `/${ROUTE_SEGMENTS.admin}/${ROUTE_SEGMENTS.crossEvent}`,
   coordinator: `/${ROUTE_SEGMENTS.coordinator}`,
   coordinatorEvents: `/${ROUTE_SEGMENTS.coordinator}/${ROUTE_SEGMENTS.events}`,
   volunteer: `/${ROUTE_SEGMENTS.volunteer}`,
@@ -66,7 +70,8 @@ export const ADMIN_SECTION_LINKS: readonly NavLink[] = [
   { label: 'Skills', icon: 'workspace_premium', path: ROUTE_PATHS.adminSkills },
   { label: 'Rule settings', icon: 'tune', path: ROUTE_PATHS.adminRuleSettings },
   { label: 'Reactivations', icon: 'how_to_reg', path: ROUTE_PATHS.adminReactivationRequests },
-  { label: 'Event proposals', icon: 'post_add', path: ROUTE_PATHS.adminEventProposals }
+  { label: 'Event proposals', icon: 'post_add', path: ROUTE_PATHS.adminEventProposals },
+  { label: 'Cross-event report', icon: 'insights', path: ROUTE_PATHS.adminCrossEvent }
 ];
 
 export const GET_INVOLVED_LINKS: readonly NavLink[] = [
@@ -116,6 +121,14 @@ export const API_ERROR_CODES = {
 
 export function eventDetailPath(eventId: number): string {
   return `${ROUTE_PATHS.coordinatorEvents}/${eventId}`;
+}
+
+export function eventCoveragePath(eventId: number): string {
+  return `${eventDetailPath(eventId)}/${ROUTE_SEGMENTS.coverage}`;
+}
+
+export function eventHoursPath(eventId: number): string {
+  return `${eventDetailPath(eventId)}/${ROUTE_SEGMENTS.hours}`;
 }
 
 export function shiftDetailPath(shiftId: number): string {

@@ -12,7 +12,13 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { filter, finalize, switchMap } from 'rxjs';
 
-import { EVENT_ID_ROUTE_PARAM, ROUTE_PATHS, shiftDetailPath } from '../../../core/constants/app.constants';
+import {
+  EVENT_ID_ROUTE_PARAM,
+  eventCoveragePath,
+  eventHoursPath,
+  ROUTE_PATHS,
+  shiftDetailPath
+} from '../../../core/constants/app.constants';
 import {
   EVENT_STATUS_LABELS,
   MATCHING_STRATEGIES,
@@ -67,6 +73,8 @@ export class EventDetailComponent {
   private readonly eventId = Number(inject(ActivatedRoute).snapshot.paramMap.get(EVENT_ID_ROUTE_PARAM));
 
   readonly eventsPath = ROUTE_PATHS.coordinatorEvents;
+  readonly coveragePath = eventCoveragePath(this.eventId);
+  readonly hoursPath = eventHoursPath(this.eventId);
   readonly strategies = MATCHING_STRATEGIES;
   readonly strategyLabels = MATCHING_STRATEGY_LABELS;
   readonly statusLabels = EVENT_STATUS_LABELS;

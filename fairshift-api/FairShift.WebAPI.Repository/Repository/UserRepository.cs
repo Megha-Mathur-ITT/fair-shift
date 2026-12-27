@@ -56,6 +56,15 @@ internal class UserRepository : IUserRepository
             .ToListAsync();
     }
 
+    public Task<List<User>> GetVolunteersOfEventAsync(int eventId)
+    {
+        return _dbContext.Users
+            .Where(user => user.EventMemberships.Any(member =>
+                member.EventId == eventId && member.Role == EventRole.Volunteer))
+            .OrderBy(user => user.Name)
+            .ToListAsync();
+    }
+
     public Task<List<User>> GetWithMembershipsAsync(AccountStatus? accountStatus = null)
     {
         return UsersWithMemberships()

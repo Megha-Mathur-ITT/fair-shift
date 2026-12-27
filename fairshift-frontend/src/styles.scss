@@ -92,7 +92,8 @@ body {
   color: var(--mat-sys-on-primary-container);
 }
 
-.status-pill--rejected {
+.status-pill--rejected,
+.status-pill--understaffed {
   background: var(--mat-sys-error-container);
   color: var(--mat-sys-on-error-container);
 }

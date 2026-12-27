@@ -13,6 +13,8 @@ public interface IUserRepository
 
     Task<List<User>> GetActiveVolunteersOfEventAsync(int eventId);
 
+    Task<List<User>> GetVolunteersOfEventAsync(int eventId);
+
     Task<List<User>> GetWithMembershipsAsync(AccountStatus? accountStatus = null);
     Task<int> CountActivePlatformAdminsAsync();
     Task<bool> IsActivePlatformAdminAsync(int userId);

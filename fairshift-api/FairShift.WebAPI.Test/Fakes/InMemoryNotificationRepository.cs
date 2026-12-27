@@ -1,4 +1,5 @@
 using FairShift.WebAPI.Repository.Entities;
+using FairShift.WebAPI.Repository.Enums;
 using FairShift.WebAPI.Repository.Repository;
 
 namespace FairShift.WebAPI.Test.Fakes;
@@ -23,6 +24,14 @@ internal class InMemoryNotificationRepository : INotificationRepository
     public Task<Notification?> FindForUserAsync(int notificationId, int userId) =>
         Task.FromResult(SavedNotifications.FirstOrDefault(notification =>
             notification.Id == notificationId && notification.UserId == userId));
+
+    public Task<bool> HasRelatedAsync(
+        int userId, NotificationType type, string relatedEntityType, int relatedEntityId) =>
+        Task.FromResult(SavedNotifications.Any(notification =>
+            notification.UserId == userId
+            && notification.Type == type
+            && notification.RelatedEntityType == relatedEntityType
+            && notification.RelatedEntityId == relatedEntityId));
 
     public void Add(Notification notification) => _pendingNotifications.Add(notification);
 
