@@ -59,6 +59,8 @@ public static class DependencyInjection
         services.AddScoped<IAssignmentCandidateService, AssignmentCandidateService>();
         services.AddScoped<IAutoAssignService, AutoAssignService>();
         services.AddSingleton<IMatchingStrategy, LeastLoadedStrategy>();
+        services.AddSingleton<IMatchingStrategy, SkillPriorityStrategy>();
+        services.AddSingleton<IMatchingStrategy, FairnessBalancedStrategy>();
         services.AddSingleton<IMatchingStrategyFactory, MatchingStrategyFactory>();
     }
 
