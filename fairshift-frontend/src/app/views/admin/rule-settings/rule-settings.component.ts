@@ -31,7 +31,7 @@ const RULE_SETTING_FIELDS: readonly RuleSettingField[] = [
     key: 'maxHoursPerDay',
     label: 'Maximum hours per day',
     unit: 'hours',
-    hint: 'A volunteer cannot be assigned more than this in one day (BR-02).',
+    hint: 'A volunteer cannot be assigned more than this in one day.',
     min: 1,
     max: 24
   },
@@ -39,7 +39,7 @@ const RULE_SETTING_FIELDS: readonly RuleSettingField[] = [
     key: 'minRestGapMinutes',
     label: 'Minimum rest gap',
     unit: 'minutes',
-    hint: 'Required break between two shifts of the same volunteer (BR-03).',
+    hint: 'Required break between two shifts of the same volunteer.',
     min: 0,
     max: 720
   },
@@ -47,7 +47,7 @@ const RULE_SETTING_FIELDS: readonly RuleSettingField[] = [
     key: 'acceptWithinHours',
     label: 'Accept within',
     unit: 'hours',
-    hint: 'Time a volunteer has to accept a pending assignment before it expires (BR-13).',
+    hint: 'Time a volunteer has to accept a pending assignment before it expires.',
     min: 1,
     max: 168
   },
@@ -55,7 +55,7 @@ const RULE_SETTING_FIELDS: readonly RuleSettingField[] = [
     key: 'reminderLeadHours',
     label: 'Reminder lead time',
     unit: 'hours',
-    hint: 'How long before a shift starts the reminder is sent (BR-10).',
+    hint: 'How long before a shift starts the reminder is sent.',
     min: 1,
     max: 168
   }
