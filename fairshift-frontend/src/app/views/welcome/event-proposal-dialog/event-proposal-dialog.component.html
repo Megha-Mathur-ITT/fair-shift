@@ -1,0 +1,23 @@
+<h2 mat-dialog-title>Propose your event</h2>
+
+<mat-dialog-content>
+  @if (errorMessage()) {
+    <p class="dialog-error" role="alert">{{ errorMessage() }}</p>
+  }
+  <p class="dialog-note">An Admin reviews your proposal. Once approved, the event is created and you become its coordinator.</p>
+
+  <form id="proposal-form" class="dialog-form" [formGroup]="eventForm" (ngSubmit)="submit()" novalidate>
+    <app-event-form-fields [form]="eventForm" />
+
+    <mat-form-field appearance="outline">
+      <mat-label>Message for the Admin (optional)</mat-label>
+      <textarea matInput rows="3" [formControl]="message" placeholder="Why you want to run this event"></textarea>
+      <mat-error>Keep the message under 500 characters.</mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Cancel</button>
+  <button mat-flat-button type="submit" form="proposal-form" [disabled]="isSaving()">Send for review</button>
+</mat-dialog-actions>

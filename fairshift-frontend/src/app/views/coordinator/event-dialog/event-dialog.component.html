@@ -1,0 +1,19 @@
+<h2 mat-dialog-title>{{ eventToEdit ? 'Edit event' : 'New event' }}</h2>
+
+<mat-dialog-content>
+  @if (errorMessage()) {
+    <p class="dialog-error" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (!eventToEdit) {
+    <p class="dialog-note">You will be the coordinator of this event.</p>
+  }
+
+  <form id="event-form" class="dialog-form" [formGroup]="eventForm" (ngSubmit)="save()" novalidate>
+    <app-event-form-fields [form]="eventForm" [showsStrategy]="!eventToEdit" />
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Cancel</button>
+  <button mat-flat-button type="submit" form="event-form" [disabled]="isSaving()">Save</button>
+</mat-dialog-actions>

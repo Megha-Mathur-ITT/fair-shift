@@ -1,0 +1,45 @@
+<mat-card appearance="outlined" class="table-card">
+  @if (events().length === 0) {
+    <mat-card-content>
+      <p class="muted">There are no open events to join right now.</p>
+    </mat-card-content>
+  } @else {
+    <table mat-table [dataSource]="events()" class="data-table">
+      <ng-container matColumnDef="title">
+        <th mat-header-cell *matHeaderCellDef>Event</th>
+        <td mat-cell *matCellDef="let event">{{ event.title }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="venue">
+        <th mat-header-cell *matHeaderCellDef>Venue</th>
+        <td mat-cell *matCellDef="let event">{{ event.venue }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="dates">
+        <th mat-header-cell *matHeaderCellDef>Dates</th>
+        <td mat-cell *matCellDef="let event">
+          {{ event.startDate | date: 'd MMM y' }} – {{ event.endDate | date: 'd MMM y' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let event">{{ statusLabel(event) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let event" class="actions-cell">
+          @if (requestedEventIds().has(event.eventId)) {
+            <span class="status-pill status-pill--pending">Requested</span>
+          } @else {
+            <button mat-stroked-button type="button" (click)="askToJoin.emit(event)">Ask to join</button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  }
+</mat-card>

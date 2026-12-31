@@ -1,0 +1,54 @@
+<app-page-header title="Coordinator dashboard" subtitle="Your events and coverage gaps at a glance" />
+
+<div class="page-toolbar">
+  <h2 class="section-title">Your events</h2>
+  <span class="page-toolbar__spacer"></span>
+  <a mat-stroked-button [routerLink]="eventsPath">
+    <mat-icon>event_note</mat-icon>
+    Manage events
+  </a>
+</div>
+
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (loadError()) {
+  <app-load-error-state [message]="loadError()!" (retry)="loadDashboard()" />
+} @else if (tiles().length === 0) {
+  <app-empty-state icon="event_note" title="No events yet" message="Events you coordinate will appear here." />
+} @else {
+  <div class="event-grid">
+    @for (tile of tiles(); track tile.event.eventId) {
+      <mat-card appearance="outlined" class="event-tile">
+        <a class="event-link" [routerLink]="detailPath(tile.event.eventId)">
+          <div class="event-tile__heading">
+            <h3>{{ tile.event.title }}</h3>
+            <span
+              class="status-pill"
+              [class.status-pill--active]="tile.event.acceptsChanges"
+              [class.status-pill--inactive]="!tile.event.acceptsChanges"
+            >
+              {{ statusLabels[tile.event.status] }}
+            </span>
+          </div>
+          <p class="muted">{{ tile.event.venue }}</p>
+          <p class="muted">
+            {{ tile.event.startDate | date: 'd MMM y' }} – {{ tile.event.endDate | date: 'd MMM y' }}
+          </p>
+        </a>
+        @if (tile.coverage; as coverage) {
+          <p class="coverage-line">
+            {{ coverage.filledPlaces }} / {{ coverage.requiredPlaces }} places filled
+            @if (coverage.understaffedShiftCount > 0) {
+              <span class="status-pill status-pill--understaffed">
+                {{ coverage.understaffedShiftCount }} understaffed
+              </span>
+            } @else if (coverage.requiredPlaces > 0) {
+              <span class="status-pill status-pill--active">Fully staffed</span>
+            }
+          </p>
+          <a mat-stroked-button [routerLink]="coveragePath(tile.event.eventId)">Coverage</a>
+        }
+      </mat-card>
+    }
+  </div>
+}

@@ -1,0 +1,17 @@
+<mat-card appearance="outlined" class="reasons-card" role="alert">
+  <mat-card-content>
+    <div class="reasons-card__heading">
+      <mat-icon>block</mat-icon>
+      <strong>{{ rejection().heading }}</strong>
+      <span class="page-toolbar__spacer"></span>
+      <button mat-icon-button type="button" matTooltip="Dismiss" (click)="dismissed.emit()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <ul>
+      @for (reason of rejection().reasons; track reason) {
+        <li>{{ reason }}</li>
+      }
+    </ul>
+  </mat-card-content>
+</mat-card>

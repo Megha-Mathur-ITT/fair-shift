@@ -1,0 +1,48 @@
+.back-link {
+  margin-bottom: 8px;
+}
+
+.shift-card {
+  margin-bottom: 16px;
+}
+
+.shift-card__title {
+  margin: 0;
+  font: var(--mat-sys-headline-small);
+}
+
+.shift-card__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 8px 0 0;
+}
+
+.read-only-note {
+  margin: 16px 0 0;
+}
+
+.section-title {
+  margin: 0 0 8px;
+  font: var(--mat-sys-title-large);
+}
+
+.section-hint {
+  margin: 0 0 8px;
+}
+
+.section-card {
+  margin-bottom: 24px;
+}
+
+.rule-reasons {
+  margin: 4px 0;
+  padding-left: 18px;
+  color: var(--mat-sys-error);
+  font-size: 13px;
+}
+
+.cancelled {
+  color: var(--mat-sys-on-surface-variant);
+  text-decoration: line-through;
+}

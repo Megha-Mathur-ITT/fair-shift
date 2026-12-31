@@ -19,8 +19,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FairShift.WebAPI\FairShift.WebAPI.csproj" />
     <ProjectReference Include="..\FairShift.WebAPI.Service\FairShift.WebAPI.Service.csproj" />
-    <ProjectReference Include="..\FairShift.WebApi.Repository\FairShift.WebApi.Repository.csproj" />
+    <ProjectReference Include="..\FairShift.WebAPI.Repository\FairShift.WebAPI.Repository.csproj" />
     <ProjectReference Include="..\FairShift.WebAPI.Common\FairShift.WebAPI.Common.csproj" />
   </ItemGroup>
 

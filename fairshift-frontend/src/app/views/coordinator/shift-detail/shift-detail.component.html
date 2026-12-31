@@ -1,0 +1,144 @@
+@if (detail(); as detail) {
+  <a mat-button class="back-link" [routerLink]="eventPath(detail)">
+    <mat-icon>arrow_back</mat-icon>
+    {{ detail.eventTitle }}
+  </a>
+
+  <mat-card appearance="outlined" class="shift-card">
+    <mat-card-content>
+      <h1 class="shift-card__title" [class.cancelled]="detail.shift.isCancelled">{{ detail.shift.title }}</h1>
+      <p class="muted shift-card__facts">
+        <span>
+          <mat-icon inline>schedule</mat-icon>
+          {{ detail.shift.startTime | date: 'EEE d MMM y, HH:mm' }}–{{ detail.shift.endTime | date: 'HH:mm' }}
+        </span>
+        <span><mat-icon inline>workspace_premium</mat-icon> {{ detail.shift.requiredSkillName ?? 'Any skill' }}</span>
+        <span>
+          <mat-icon inline>group</mat-icon>
+          {{ placesTaken(detail) }} of {{ detail.shift.headcount }} places taken
+          ({{ detail.shift.confirmedCount }} confirmed, {{ detail.shift.pendingCount }} pending)
+        </span>
+      </p>
+
+      @if (!detail.acceptsVolunteerChanges) {
+        <p class="dialog-note read-only-note">
+          <mat-icon inline>lock</mat-icon>
+          Volunteers can no longer be changed: the shift is cancelled or has started, or the event is read-only.
+        </p>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  @if (rejection(); as rejection) {
+    <app-rule-reasons-card [rejection]="rejection" (dismissed)="dismissRejection()" />
+  }
+
+  <h2 class="section-title">Assigned volunteers ({{ detail.assignments.length }})</h2>
+  <mat-card appearance="outlined" class="table-card section-card">
+    @if (detail.assignments.length === 0) {
+      <app-empty-state icon="person_off" title="Nobody on this shift yet" message="Assign volunteers from the list below." />
+    } @else {
+      <table mat-table [dataSource]="detail.assignments" class="data-table">
+        <ng-container matColumnDef="volunteer">
+          <th mat-header-cell *matHeaderCellDef>Volunteer</th>
+          <td mat-cell *matCellDef="let assignment">{{ assignment.volunteerName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let assignment">
+            <span
+              class="status-pill"
+              [class.status-pill--pending]="assignment.status === 'Pending'"
+              [class.status-pill--approved]="assignment.status === 'Confirmed'"
+            >
+              {{ assignment.status }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="respondBy">
+          <th mat-header-cell *matHeaderCellDef>Must accept by</th>
+          <td mat-cell *matCellDef="let assignment" class="muted">
+            {{ assignment.responseDeadline ? (assignment.responseDeadline | date: 'EEE d MMM, HH:mm') : '—' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let assignment" class="actions-cell">
+            @if (detail.acceptsVolunteerChanges) {
+              <button mat-icon-button type="button" matTooltip="Remove from shift" (click)="remove(assignment)">
+                <mat-icon>person_remove</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="assignmentColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: assignmentColumns"></tr>
+      </table>
+    }
+  </mat-card>
+
+  @if (detail.acceptsVolunteerChanges) {
+    <h2 class="section-title">Assign a volunteer</h2>
+    <p class="muted section-hint">
+      Event volunteers not yet on this shift. Each one is checked against all six assignment rules.
+    </p>
+    <mat-card appearance="outlined" class="table-card section-card">
+      @if (isLoadingCandidates()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      @if (!isLoadingCandidates() && candidates().length === 0) {
+        <app-empty-state
+          icon="group_off"
+          title="No other volunteers"
+          message="Every volunteer on this event is already on the shift, or the event has no volunteers yet."
+        />
+      } @else {
+        <table mat-table [dataSource]="candidates()" class="data-table">
+          <ng-container matColumnDef="volunteer">
+            <th mat-header-cell *matHeaderCellDef>Volunteer</th>
+            <td mat-cell *matCellDef="let candidate">
+              <div>{{ candidate.name }}</div>
+              <div class="muted">Skills: {{ candidate.skillNames.join(', ') || 'none' }}</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="rules">
+            <th mat-header-cell *matHeaderCellDef>Rule check</th>
+            <td mat-cell *matCellDef="let candidate">
+              @if (candidate.canBeAssigned) {
+                <span class="status-pill status-pill--approved">Fits all rules</span>
+              } @else {
+                <ul class="rule-reasons">
+                  @for (reason of candidate.reasons; track reason) {
+                    <li>{{ reason }}</li>
+                  }
+                </ul>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let candidate" class="actions-cell">
+              <button
+                mat-flat-button
+                type="button"
+                [disabled]="!candidate.canBeAssigned"
+                (click)="assign(candidate)"
+              >
+                Assign
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="candidateColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: candidateColumns"></tr>
+        </table>
+      }
+    </mat-card>
+  }
+}

@@ -1,0 +1,36 @@
+<button
+  mat-icon-button
+  type="button"
+  matTooltip="Notifications"
+  aria-label="Notifications"
+  [matMenuTriggerFor]="notificationMenu"
+  (menuOpened)="loadNotifications()"
+>
+  <mat-icon
+    aria-hidden="false"
+    matBadgeSize="small"
+    [matBadge]="unreadCount()"
+    [matBadgeHidden]="unreadCount() === 0"
+  >
+    notifications
+  </mat-icon>
+</button>
+
+<mat-menu #notificationMenu="matMenu" xPosition="before" class="notification-menu">
+  <div class="notification-menu__heading">Notifications</div>
+  @for (notification of notifications(); track notification.notificationId) {
+    <button
+      mat-menu-item
+      type="button"
+      class="notification-menu__item"
+      [class.notification-menu__item--unread]="!notification.isRead"
+      (click)="$event.stopPropagation(); markAsRead(notification)"
+    >
+      <div class="notification-menu__title">{{ notification.title }}</div>
+      <div class="notification-menu__body">{{ notification.body }}</div>
+      <div class="notification-menu__time">{{ notification.createdAt | date: 'd MMM, HH:mm' }}</div>
+    </button>
+  } @empty {
+    <p class="notification-menu__empty">No notifications yet.</p>
+  }
+</mat-menu>

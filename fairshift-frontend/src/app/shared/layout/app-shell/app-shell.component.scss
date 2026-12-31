@@ -1,0 +1,46 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.toolbar {
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  gap: 8px;
+
+  button {
+    color: inherit;
+  }
+}
+
+.toolbar__brand {
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.toolbar__spacer {
+  flex: 1;
+}
+
+.toolbar__user {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.shell {
+  flex: 1;
+}
+
+.shell__nav {
+  --mat-sidenav-container-shape: 0;
+  width: 220px;
+  border-right: 1px solid var(--mat-sys-outline-variant);
+}
+
+.shell__content {
+  padding: 24px;
+  box-sizing: border-box;
+}

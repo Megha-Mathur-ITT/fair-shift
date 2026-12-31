@@ -1,0 +1,47 @@
+.section-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.section-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.section-card {
+  height: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+  transition: border-color 120ms ease;
+
+  &:hover {
+    border-color: var(--mat-sys-primary);
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 4px;
+    font: var(--mat-sys-title-medium);
+  }
+
+  p {
+    margin: 0;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 14px;
+  }
+}
+
+.section-card__icon {
+  color: var(--mat-sys-primary);
+}
+
+.pending-badge {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+  font: var(--mat-sys-label-small);
+}

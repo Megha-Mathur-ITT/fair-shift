@@ -1,0 +1,62 @@
+<app-page-header
+  title="Cross-event report"
+  subtitle="Coverage and hours across every event on the platform. Open an event to see volunteer hours."
+/>
+
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (loadError()) {
+  <app-load-error-state [message]="loadError()!" (retry)="loadReport()" />
+} @else if (!report() || report()!.events.length === 0) {
+  <app-empty-state
+    icon="insights"
+    title="No events yet"
+    message="Coverage and hours appear here after events are created."
+  />
+} @else {
+  <mat-accordion class="event-stack" multi>
+    @for (event of report()!.events; track event.eventId) {
+      <mat-expansion-panel class="event-report">
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            <span class="event-name">{{ event.title }}</span>
+            <span class="status-pill status-pill--inactive">{{ statusLabels[event.status] }}</span>
+            @if (event.understaffedShiftCount > 0) {
+              <span class="status-pill status-pill--understaffed">
+                {{ event.understaffedShiftCount }} understaffed
+              </span>
+            }
+          </mat-panel-title>
+          <mat-panel-description>
+            {{ event.filledPlaces }} of {{ event.requiredPlaces }} filled
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        @if (event.volunteers.length === 0) {
+          <p class="muted">No volunteers on this event yet.</p>
+        } @else {
+          <table mat-table [dataSource]="event.volunteers" class="data-table">
+            <ng-container matColumnDef="volunteer">
+              <th mat-header-cell *matHeaderCellDef>Volunteer</th>
+              <td mat-cell *matCellDef="let row">{{ row.volunteerName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="confirmed">
+              <th mat-header-cell *matHeaderCellDef>Confirmed hours</th>
+              <td mat-cell *matCellDef="let row">{{ row.confirmedHours | number: '1.0-1' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="pending">
+              <th mat-header-cell *matHeaderCellDef>Pending hours</th>
+              <td mat-cell *matCellDef="let row">{{ row.pendingHours | number: '1.0-1' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="total">
+              <th mat-header-cell *matHeaderCellDef>Total hours</th>
+              <td mat-cell *matCellDef="let row">{{ row.totalHours | number: '1.0-1' }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="hourColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: hourColumns"></tr>
+          </table>
+        }
+      </mat-expansion-panel>
+    }
+  </mat-accordion>
+}

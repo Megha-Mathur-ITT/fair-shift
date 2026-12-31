@@ -1,0 +1,39 @@
+@if (joinRequests().length > 0) {
+  <h2 class="section-title">Join requests ({{ joinRequests().length }})</h2>
+
+  <mat-card appearance="outlined" class="table-card">
+    <table mat-table [dataSource]="joinRequests()" class="data-table">
+      <ng-container matColumnDef="requester">
+        <th mat-header-cell *matHeaderCellDef>Requester</th>
+        <td mat-cell *matCellDef="let joinRequest">
+          <div>{{ joinRequest.requester.name }}</div>
+          <div class="muted">{{ joinRequest.requester.email }}</div>
+          <div class="muted">Skills: {{ joinRequest.requester.skillNames.join(', ') || 'none' }}</div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="message">
+        <th mat-header-cell *matHeaderCellDef>Message</th>
+        <td mat-cell *matCellDef="let joinRequest">{{ joinRequest.message ?? '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="requestedAt">
+        <th mat-header-cell *matHeaderCellDef>Requested</th>
+        <td mat-cell *matCellDef="let joinRequest">{{ joinRequest.createdAt | date: 'd MMM y, h:mm a' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let joinRequest" class="actions-cell">
+          @if (acceptsChanges()) {
+            <button mat-button type="button" (click)="reject(joinRequest)">Reject</button>
+            <button mat-flat-button type="button" (click)="approve(joinRequest)">Approve</button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </mat-card>
+}

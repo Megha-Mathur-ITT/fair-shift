@@ -1,0 +1,22 @@
+.availability-card {
+  overflow: hidden;
+}
+
+.availability-card__empty {
+  margin: 16px 0;
+}
+
+.availability-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.availability-row__error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--mat-sys-error);
+  font-size: 13px;
+}

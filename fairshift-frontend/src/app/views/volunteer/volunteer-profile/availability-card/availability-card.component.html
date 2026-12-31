@@ -1,0 +1,62 @@
+<mat-card appearance="outlined" class="availability-card">
+  @if (isLoading() || isSaving()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <mat-card-content>
+    <p class="muted">
+      Coordinators can only give you shifts that fit completely inside one of these weekly windows.
+      With no windows, you will not be matched to any shift.
+    </p>
+
+    @if (!isLoading() && windowsForm.length === 0) {
+      <p class="availability-card__empty">You have not added any availability yet.</p>
+    }
+
+    @for (row of windowsForm.controls; track row; let index = $index) {
+      <div class="availability-row" [formGroup]="row">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Day</mat-label>
+          <mat-select formControlName="dayOfWeek">
+            @for (day of days; track day) {
+              <mat-option [value]="day">{{ day }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>From</mat-label>
+          <input matInput type="time" formControlName="startTime" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Until</mat-label>
+          <input matInput type="time" formControlName="endTime" />
+        </mat-form-field>
+
+        <button mat-icon-button type="button" matTooltip="Remove window" (click)="removeWindow(index)">
+          <mat-icon>delete</mat-icon>
+        </button>
+
+        @if (row.hasError(endNotAfterStartError) || (row.invalid && row.touched)) {
+          <p class="availability-row__error" role="alert">Enter a start and an end time later on the same day.</p>
+        }
+      </div>
+    }
+  </mat-card-content>
+
+  <mat-card-actions align="end">
+    <button mat-stroked-button type="button" [disabled]="isLoading()" (click)="addWindow()">
+      <mat-icon>add</mat-icon>
+      Add window
+    </button>
+    <button
+      mat-flat-button
+      type="button"
+      [disabled]="isLoading() || isSaving() || windowsForm.pristine"
+      (click)="save()"
+    >
+      Save availability
+    </button>
+  </mat-card-actions>
+</mat-card>

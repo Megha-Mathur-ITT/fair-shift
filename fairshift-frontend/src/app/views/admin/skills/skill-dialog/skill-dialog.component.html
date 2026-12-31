@@ -1,0 +1,39 @@
+<h2 mat-dialog-title>{{ skillToEdit ? 'Rename skill' : 'Add skill' }}</h2>
+
+<mat-dialog-content>
+  @if (errorMessage()) {
+    <p class="dialog-error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <form id="skill-form" class="dialog-form" [formGroup]="skillForm" (ngSubmit)="save()" novalidate>
+    <mat-form-field appearance="outline">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" placeholder="Sound & Stage" />
+      @if (skillForm.controls.name.hasError('required')) {
+        <mat-error>Name is required.</mat-error>
+      } @else if (skillForm.controls.name.invalid) {
+        <mat-error>Name must be 2 to 80 characters.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Code</mat-label>
+      <input matInput formControlName="code" placeholder="SOUND_STAGE" />
+      @if (skillToEdit) {
+        <mat-hint>The code identifies the skill on shifts and cannot be changed.</mat-hint>
+      } @else {
+        <mat-hint>Letters, numbers and underscores. Saved in capitals.</mat-hint>
+      }
+      @if (skillForm.controls.code.hasError('required')) {
+        <mat-error>Code is required.</mat-error>
+      } @else if (skillForm.controls.code.invalid) {
+        <mat-error>Use 2 to 40 letters, numbers or underscores.</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Cancel</button>
+  <button mat-flat-button type="submit" form="skill-form" [disabled]="isSaving()">Save</button>
+</mat-dialog-actions>

@@ -1,0 +1,16 @@
+<mat-card appearance="outlined">
+  <mat-card-content class="skills-content">
+    @if (skillOptions().length === 0) {
+      <p class="muted">No skills have been added yet.</p>
+    } @else {
+      <mat-chip-listbox multiple aria-label="My skills" [value]="selectedSkillIds()" (change)="select($event)">
+        @for (skill of skillOptions(); track skill.skillId) {
+          <mat-chip-option [value]="skill.skillId">{{ skill.name }}</mat-chip-option>
+        }
+      </mat-chip-listbox>
+    }
+  </mat-card-content>
+  <mat-card-actions align="end">
+    <button mat-flat-button type="button" [disabled]="!hasChanges() || isSaving()" (click)="save()">Save skills</button>
+  </mat-card-actions>
+</mat-card>
