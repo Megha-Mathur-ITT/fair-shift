@@ -11,6 +11,140 @@ The project has two parts:
 | `fairshift-api`      | Backend REST API built with ASP.NET Core (.NET 10) and SQL Server   |
 | `fairshift-frontend` | Frontend web app built with Angular 19 and Angular Material         |
 
+## Architecture & Design Decisions
+
+FairShift uses a hybrid structure: a layered backend and a role-based frontend. The two apps sit
+side by side so the API and the UI can be built, tested, and run independently.
+
+### Folder & Code Organization
+
+The backend is layered across five projects:
+
+- `FairShift.WebAPI` — HTTP controllers, auth, and Swagger. Controllers do not contain business logic.
+- `FairShift.WebAPI.Service` — rules, matching strategies, assignments, and notifications. Code is
+  grouped by feature (`Rules`, `Strategies`, `Assignments`, and so on).
+- `FairShift.WebAPI.Repository` — EF Core, entities, request/response models, and data access.
+- `FairShift.WebAPI.Common` — shared exceptions and messages.
+- `FairShift.WebAPI.Test` — xUnit tests.
+
+Dependencies run `WebAPI → Service → Repository`. That direction is enforced by project references,
+so a controller cannot reach the database directly.
+
+The frontend groups screens by role under `src/app/views/` (`auth`, `admin`, `coordinator`,
+`volunteer`, `welcome`). HTTP calls live in `services/`, login state and route guards in `core/`,
+and reusable UI in `shared/`.
+
+This layout fits FairShift because the same assignment rules are used for apply, manual assign, and
+auto-assign, while the screens differ by role. Layers keep those rules in one place. Role folders
+keep the coordinator, volunteer, and admin flows apart.
+
+### Key Tech Choices
+
+- **ASP.NET Core (.NET 10) and EF Core.** FairShift is a REST API with role checks, validation, and
+  several related tables (users, events, shifts, assignments). ASP.NET Core already provides
+  controllers, dependency injection, JWT authentication, and Swagger, so those pieces stay in one
+  framework. .NET 10 was the SDK available on the build machine. EF Core maps the C# entities to
+  SQL Server, runs migrations, and lets services query through repositories. A Node API would have
+  needed a second language and a separate ORM for the same relational model. Hand-written SQL would
+  have been harder to keep in step with the entity model as features grew.
+- **SQL Server LocalDB.** The data is relational: a volunteer belongs to events, a shift belongs to
+  an event, and an assignment links a volunteer to a shift. LocalDB is SQL Server that installs with
+  Visual Studio, so the demo can run on one Windows machine with a trusted connection and no extra
+  database server. PostgreSQL or a full SQL Server instance would add another install for the same
+  local demo. SQLite is simpler to copy as a file, but LocalDB matches the SQL Server tooling already
+  used to create, inspect, and back up `FairShiftDb`.
+- **Angular 19 and Angular Material.** The UI is a logged-in SPA with role-based routes: admin,
+  coordinator, volunteer, and new-member screens. Angular gives routing, guards, HTTP interceptors,
+  and standalone components in one framework, which fits that role split. Angular 19 was the version
+  used for this project. Material supplies the tables, dialogs, form fields, and snackbars these
+  screens need, and one teal theme (`#0F766E`) keeps the look consistent. React would also work for
+  an SPA, but Angular's built-in router and DI map cleanly onto the existing `views/`, `core/`, and
+  `services/` layout.
+- **JWT and BCrypt.** After login, the Angular app calls the API with a Bearer token. A JWT carries
+  the user id, platform-admin flag, and event memberships, and it expires after 2 hours, so the API
+  does not keep a server session. Cookie sessions would tie the SPA more tightly to one origin.
+  BCrypt stores only a slow salted hash of each password. A fast hash such as plain SHA would be
+  cheaper to brute-force if the database leaked.
+- **xUnit with in-memory fakes.** The important behaviour is in rules, matching strategies, and
+  assignment flow. xUnit tests those services with fake repositories and a fixed clock, so a test
+  can check "max hours exceeded" or "pending assignment expired" without SQL Server. That keeps the
+  suite fast and repeatable. Testing only through the live API and database would be slower and
+  harder to isolate.
+
+### AI Steering
+
+The first setup prompt asked for Clean Architecture folders (`FairShift.Domain`,
+`FairShift.Application`, `FairShift.Infrastructure`, `FairShift.Api`). Before any application code
+was generated, the plan was redirected to layered sibling projects (`WebAPI`, `Service`,
+`Repository`, `Common`, `Test`), and those rules were written into the project instruction file so
+later prompts followed the same layers.
+
+The AI was also asked to write a plan and wait for confirmation first. Features were then built as
+vertical slices (API, UI, and tests) instead of generating the whole system in one pass.
+
+### Master prompt
+
+The prompt below created the initial plan and project rules. No application code was written from
+this prompt alone.
+
+<details>
+<summary>Master prompt used for the initial setup (14 Dec 2026)</summary>
+
+```text
+c:\5. LnC\FairShift - Volunteer Shift Matching & Fairness Planner.docx
+You are a senior full-stack engineer. I am a solo developer and must deliver a working demo of
+"FairShift - Volunteer Shift Matching & Fairness Planner" by 28 December 2026. Today is 14 December 2026.
+
+CONTEXT
+- Read docs/problem-statement.docx fully. It is the source of truth for roles, business rules
+  (BR-xx), rule engine, matching strategies and priorities (Must / Should / Could).
+- UI reference: screenshots in docs/ui/ (Login, Coordinator Dashboard, Events & Shifts, Shift Detail,
+  Volunteer My Shifts, Volunteer Profile, Admin Users & Rules). Match their layout and style.
+
+TECH STACK (fixed)
+- Backend: .NET Web API, EF Core, SQL Server (LocalDB), JWT auth with roles, BCrypt, Swagger, xUnit
+- Frontend: Angular + Angular Material, theme primary color teal #0F766E
+- Repo layout: backend/src/{FairShift.Domain, FairShift.Application, FairShift.Infrastructure, FairShift.Api},
+  backend/tests/FairShift.Tests, frontend/, docs/
+- Dependency direction: Api -> Infrastructure -> Application -> Domain
+
+ARCHITECTURE RULES
+- Layered: Controllers -> Services -> Repositories -> Domain. No business logic in controllers.
+- SOLID + DI. Services depend on abstractions only.
+- IShiftRule (6 rules: NoOverlap, MaxHoursPerDay, MinRestGap, RequiredSkill, ShiftCapacity, Availability)
+  with a RuleEngine that returns ALL failed reasons together.
+- IMatchingStrategy (LeastLoaded, SkillPriority, FairnessBalanced) resolved per event via a factory.
+- INotificationService (start with in-app + log implementation only).
+- Open/Closed: a new rule or strategy = a new class, no edits to existing code.
+- Roles come from the DB and JWT, never from the client. Every API checks the role server-side.
+
+SCOPE
+- MUST: auth + roles, admin (users, skills, rule settings), events/shifts with BR-12 validation,
+  volunteer profile/skills/availability, rule engine, manual assign/remove, auto-assign
+  (LeastLoaded + SkillPriority), apply/accept/decline, coverage dashboard, My Shifts, Swagger.
+- SHOULD (only if time): FairnessBalanced, in-app notifications, hours report, audit log.
+- SKIP: AI skill suggestions, WhatsApp/email, cross-event report.
+
+TASK (do NOT write application code yet)
+1. List any ambiguities or assumptions you need me to confirm (max 8 questions).
+2. Create PLAN.md with:
+   a. Folder structure
+   b. Entities and their relationships (ER summary) and enums
+   c. API endpoint list per module (method, route, role, request/response summary)
+   d. Angular routes, components and services (map to the screenshots)
+   e. A day-by-day build order from 14 Dec to 28 Dec. Each day must be a vertical slice
+      (backend + frontend + tests) with a clear "done when" checklist.
+   f. Risks and what to cut first if I fall behind
+   g. Seed data for the demo (Admin Anita, Coordinator Karan, ~20 volunteers incl. Rahul and Priya,
+      event "Tech Fest 2027", 8-10 shifts) and a 5-minute demo script
+3. Also create .cursor/rules/fairshift.mdc with the architecture rules, naming conventions,
+   and "definition of done" so future prompts follow them automatically.
+
+Keep PLAN.md concise and actionable. Wait for my confirmation before implementing anything.
+```
+
+</details>
+
 ## Who uses the app
 
 - **Platform admin**: looks after the whole platform (users, skills, rules, and approvals).
